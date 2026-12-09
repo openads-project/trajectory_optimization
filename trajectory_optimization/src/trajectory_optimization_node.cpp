@@ -60,7 +60,7 @@ TrajectoryOptimizationNode::TrajectoryOptimizationNode(const std::string node_na
   this->declareAndLoadParameter("debug_visualization", debug_viz_,
                                 "Publish debug visualization markers for ego, objects and boundaries");
   this->declareAndLoadParameter("run_as_callback", run_as_callback_,
-                                "Run OCP on reference updates, coalescing while busy (true), or on a timer (false)");
+                                "Run OCP once for each received reference trajectory (true) or on a timer (false)");
   this->declareAndLoadParameter("cost_weights", cost_weights_, "Cost function weights");
   this->declareAndLoadParameter("dynamic_weight", dynamic_weight_, "Dynamic weight alpha");
   this->declareAndLoadParameter("thw", thw_, "Desired time headway to front vehicle [s]; soft when object slacks are enabled");
@@ -215,31 +215,22 @@ void TrajectoryOptimizationNode::setup() {
   parameters_callback_ = this->add_on_set_parameters_callback(
       std::bind(&TrajectoryOptimizationNode::parametersCallback, this, std::placeholders::_1));
 
-  // keep solver timers and parameter callbacks in the mutually exclusive default group.
-  input_callback_group_ = create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
-  rclcpp::SubscriptionOptions input_options;
-  input_options.callback_group = input_callback_group_;
-  // this cancelled timer acts as a one-shot wakeup for reference-triggered solves.
-  reference_cycle_timer_ =
-      create_wall_timer(std::chrono::nanoseconds(1), std::bind(&TrajectoryOptimizationNode::processReferenceCycle, this));
-  reference_cycle_timer_->cancel();
-
   // set up subscriber for input topics
   ego_data_sub_ = this->create_subscription<perception_msgs::msg::EgoData>(
-      "~/ego_data", 1, std::bind(&TrajectoryOptimizationNode::egoDataCallback, this, std::placeholders::_1), input_options);
+      "~/ego_data", 1, std::bind(&TrajectoryOptimizationNode::egoDataCallback, this, std::placeholders::_1));
   RCLCPP_INFO(this->get_logger(), "Subscribed to '%s'", ego_data_sub_->get_topic_name());
 
   object_list_sub_ = this->create_subscription<perception_msgs::msg::ObjectList>(
-      "~/object_list", 1, std::bind(&TrajectoryOptimizationNode::objectListCallback, this, std::placeholders::_1), input_options);
+      "~/object_list", 1, std::bind(&TrajectoryOptimizationNode::objectListCallback, this, std::placeholders::_1));
   RCLCPP_INFO(this->get_logger(), "Subscribed to '%s'", object_list_sub_->get_topic_name());
 
   route_sub_ = this->create_subscription<route_planning_msgs::msg::Route>(
-      "~/route", 1, std::bind(&TrajectoryOptimizationNode::routeCallback, this, std::placeholders::_1), input_options);
+      "~/route", 1, std::bind(&TrajectoryOptimizationNode::routeCallback, this, std::placeholders::_1));
   RCLCPP_INFO(this->get_logger(), "Subscribed to '%s'", route_sub_->get_topic_name());
 
   reference_trajectory_sub_ = this->create_subscription<trajectory_planning_msgs::msg::Trajectory>(
       "~/reference_trajectory", 1,
-      std::bind(&TrajectoryOptimizationNode::referenceTrajectoryCallback, this, std::placeholders::_1), input_options);
+      std::bind(&TrajectoryOptimizationNode::referenceTrajectoryCallback, this, std::placeholders::_1));
   RCLCPP_INFO(this->get_logger(), "Subscribed to '%s'", reference_trajectory_sub_->get_topic_name());
 
   // set up publisher for output topics
@@ -410,7 +401,19 @@ bool TrajectoryOptimizationNode::setInitialGuess(const std::vector<double>& x_in
 }
 
 void TrajectoryOptimizationNode::planningCycle() {
-  takeInputSnapshot();
+  // take inputs that arrived during the previous solve.
+  // use temporaries: take() may write into the message even if it returns false.
+  rclcpp::MessageInfo info;
+  auto ego_data = std::make_shared<perception_msgs::msg::EgoData>();
+  if (ego_data_sub_->take(*ego_data, info)) egoDataCallback(ego_data);
+  auto object_list = std::make_shared<perception_msgs::msg::ObjectList>();
+  if (object_list_sub_->take(*object_list, info)) objectListCallback(object_list);
+  auto route = std::make_shared<route_planning_msgs::msg::Route>();
+  if (route_sub_->take(*route, info)) routeCallback(route);
+  // not via referenceTrajectoryCallback: in callback mode it would call planningCycle() recursively
+  trajectory_planning_msgs::msg::Trajectory reference_trajectory;
+  if (reference_trajectory_sub_->take(reference_trajectory, info)) reference_trajectory_ = std::move(reference_trajectory);
+
   const auto cycle_start = SteadyClock::now();
   if (debug_viz_) viz_object_boxes_.clear();
   if (rclcpp::Time(this->now()) - rclcpp::Time(ego_data_.header.stamp) > rclcpp::Duration::from_seconds(ego_data_timeout_)) {
