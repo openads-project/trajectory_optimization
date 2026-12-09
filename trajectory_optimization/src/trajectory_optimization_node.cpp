@@ -401,6 +401,19 @@ bool TrajectoryOptimizationNode::setInitialGuess(const std::vector<double>& x_in
 }
 
 void TrajectoryOptimizationNode::planningCycle() {
+  // take inputs that arrived during the previous solve.
+  // use temporaries: take() may write into the message even if it returns false.
+  rclcpp::MessageInfo info;
+  auto ego_data = std::make_shared<perception_msgs::msg::EgoData>();
+  if (ego_data_sub_->take(*ego_data, info)) egoDataCallback(ego_data);
+  auto object_list = std::make_shared<perception_msgs::msg::ObjectList>();
+  if (object_list_sub_->take(*object_list, info)) objectListCallback(object_list);
+  auto route = std::make_shared<route_planning_msgs::msg::Route>();
+  if (route_sub_->take(*route, info)) routeCallback(route);
+  // not via referenceTrajectoryCallback: in callback mode it would call planningCycle() recursively
+  trajectory_planning_msgs::msg::Trajectory reference_trajectory;
+  if (reference_trajectory_sub_->take(reference_trajectory, info)) reference_trajectory_ = std::move(reference_trajectory);
+
   const auto cycle_start = SteadyClock::now();
   if (debug_viz_) viz_object_boxes_.clear();
   if (rclcpp::Time(this->now()) - rclcpp::Time(ego_data_.header.stamp) > rclcpp::Duration::from_seconds(ego_data_timeout_)) {
