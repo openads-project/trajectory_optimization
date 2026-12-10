@@ -14,7 +14,7 @@ docker-ros:
   variables:
     PLATFORM: amd64
     TARGET: dev,run
-    BASE_IMAGE: rwthika/ros2:jazzy
+    BASE_IMAGE: rwthika/ros2:jazzy-ros-base-v26.11b
     RMW_IMPLEMENTATION: rmw_zenoh_cpp
     COMMAND: ros2 launch trajectory_optimization trajectory_optimization.launch.py
     ENABLE_INDUSTRIAL_CI: 'true'
