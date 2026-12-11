@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">trajectory_optimization<span id="projectnumber">&#160;v1.5.0</span>
+   <div id="projectname">trajectory_optimization<span id="projectnumber">&#160;v1.6.0</span>
    </div>
   </td>
  </tr>
@@ -1597,8 +1597,8 @@ template&lt;typename T &gt; </div>
 <div class="line"><span class="lineno">  190</span>    <span class="comment">// handle special cases</span></div>
 <div class="line"><span class="lineno">  191</span>    <span class="keywordflow">if</span> (param.get_name() == <span class="stringliteral">&quot;run_as_callback&quot;</span>) {</div>
 <div class="line"><span class="lineno">  192</span>      <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a026fc409e4296d117cd637ddb7852ad8">run_as_callback_</a> &amp;&amp; !<a class="code hl_variable" href="#a1e2d49aab98ac3f0e523220df861fb47">planning_timer_</a>) {</div>
-<div class="line"><span class="lineno">  193</span>        <a class="code hl_variable" href="#a1e2d49aab98ac3f0e523220df861fb47">planning_timer_</a> = this-&gt;create_wall_timer(std::chrono::duration&lt;double&gt;(1 / <a class="code hl_variable" href="#a791d4c38742848ce1dcd1f832f56ffad">optimization_freq_</a>),</div>
-<div class="line"><span class="lineno">  194</span>                                                  std::bind(&amp;<a class="code hl_function" href="#a7d49c32ab2e50a40104393008804c7fc">TrajectoryOptimizationNode::planningCycle</a>, <span class="keyword">this</span>));</div>
+<div class="line"><span class="lineno">  193</span>        <a class="code hl_variable" href="#a1e2d49aab98ac3f0e523220df861fb47">planning_timer_</a> = this-&gt;create_timer(std::chrono::duration&lt;double&gt;(1 / <a class="code hl_variable" href="#a791d4c38742848ce1dcd1f832f56ffad">optimization_freq_</a>),</div>
+<div class="line"><span class="lineno">  194</span>                                             std::bind(&amp;<a class="code hl_function" href="#a7d49c32ab2e50a40104393008804c7fc">TrajectoryOptimizationNode::planningCycle</a>, <span class="keyword">this</span>));</div>
 <div class="line"><span class="lineno">  195</span>        RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;OCP runs now periodically with frequency %f Hz&quot;</span>, <a class="code hl_variable" href="#a791d4c38742848ce1dcd1f832f56ffad">optimization_freq_</a>);</div>
 <div class="line"><span class="lineno">  196</span>      } <span class="keywordflow">else</span> <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a026fc409e4296d117cd637ddb7852ad8">run_as_callback_</a> &amp;&amp; <a class="code hl_variable" href="#a1e2d49aab98ac3f0e523220df861fb47">planning_timer_</a>) {</div>
 <div class="line"><span class="lineno">  197</span>        <a class="code hl_variable" href="#a1e2d49aab98ac3f0e523220df861fb47">planning_timer_</a>-&gt;cancel();</div>
@@ -1645,204 +1645,218 @@ template&lt;typename T &gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="trajectory__optimization__node_8cpp_source.html#l00403">403</a> of file <a class="el" href="trajectory__optimization__node_8cpp_source.html">trajectory_optimization_node.cpp</a>.</p>
 <div class="fragment"><div class="line"><span class="lineno">  403</span>                                               {</div>
-<div class="line"><span class="lineno">  404</span>  <span class="keyword">const</span> <span class="keyword">auto</span> cycle_start = SteadyClock::now();</div>
-<div class="line"><span class="lineno">  405</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abe7351f9f61300991a044ab68da9d0c9">debug_viz_</a>) <a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>.clear();</div>
-<div class="line"><span class="lineno">  406</span>  <span class="keywordflow">if</span> (rclcpp::Time(this-&gt;now()) - rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp) &gt; rclcpp::Duration::from_seconds(<a class="code hl_variable" href="#ade2cd86e4f545da5df33be19323bde23">ego_data_timeout_</a>)) {</div>
-<div class="line"><span class="lineno">  407</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;EgoData outdated. Skipping planning cycle.&quot;</span>);</div>
-<div class="line"><span class="lineno">  408</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  409</span>  }</div>
-<div class="line"><span class="lineno">  410</span>  <span class="comment">// init trajectory message and set header</span></div>
-<div class="line"><span class="lineno">  411</span>  trajectory_planning_msgs::msg::Trajectory::UniquePtr trajectory = std::make_unique&lt;trajectory_planning_msgs::msg::Trajectory&gt;();</div>
-<div class="line"><span class="lineno">  412</span>  <a class="code hl_function" href="#a510113136c80306fb5623dbc06028bab">initializeTrajectory</a>(*trajectory);</div>
-<div class="line"><span class="lineno">  413</span> </div>
-<div class="line"><span class="lineno">  414</span>  trajectory-&gt;header.frame_id = <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>;</div>
-<div class="line"><span class="lineno">  415</span>  trajectory-&gt;header.stamp = <a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp;  <span class="comment">// use latest ego_data stamp as trajectory stamp</span></div>
+<div class="line"><span class="lineno">  404</span>  <span class="comment">// take inputs that arrived during the previous solve.</span></div>
+<div class="line"><span class="lineno">  405</span>  <span class="comment">// use temporaries: take() may write into the message even if it returns false.</span></div>
+<div class="line"><span class="lineno">  406</span>  rclcpp::MessageInfo info;</div>
+<div class="line"><span class="lineno">  407</span>  <span class="keyword">auto</span> ego_data = std::make_shared&lt;perception_msgs::msg::EgoData&gt;();</div>
+<div class="line"><span class="lineno">  408</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ab5aee7af80f32a47684396ef14ccffa4">ego_data_sub_</a>-&gt;take(*ego_data, info)) <a class="code hl_function" href="#a7859d1852890017b7f74969db2f501c5">egoDataCallback</a>(ego_data);</div>
+<div class="line"><span class="lineno">  409</span>  <span class="keyword">auto</span> object_list = std::make_shared&lt;perception_msgs::msg::ObjectList&gt;();</div>
+<div class="line"><span class="lineno">  410</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ac6b9124774753ee2a92103c85d66b6b3">object_list_sub_</a>-&gt;take(*object_list, info)) <a class="code hl_function" href="#a6d26237722ed8d55dd2590f492294a49">objectListCallback</a>(object_list);</div>
+<div class="line"><span class="lineno">  411</span>  <span class="keyword">auto</span> route = std::make_shared&lt;route_planning_msgs::msg::Route&gt;();</div>
+<div class="line"><span class="lineno">  412</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a907647de845efbb30cdef5e9976b7145">route_sub_</a>-&gt;take(*route, info)) <a class="code hl_function" href="#a20719a735c8fb224041edeac69fb2006">routeCallback</a>(route);</div>
+<div class="line"><span class="lineno">  413</span>  <span class="comment">// not via referenceTrajectoryCallback: in callback mode it would call planningCycle() recursively</span></div>
+<div class="line"><span class="lineno">  414</span>  trajectory_planning_msgs::msg::Trajectory reference_trajectory;</div>
+<div class="line"><span class="lineno">  415</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#aecceccde82b9cb7818c610f191142099">reference_trajectory_sub_</a>-&gt;take(reference_trajectory, info)) <a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a> = std::move(reference_trajectory);</div>
 <div class="line"><span class="lineno">  416</span> </div>
-<div class="line"><span class="lineno">  417</span>  <span class="comment">// init time-steps of trajectory to ensure increasing time-steps even for standstill trajectories</span></div>
-<div class="line"><span class="lineno">  418</span>  <span class="keywordtype">double</span> dt = <a class="code hl_variable" href="#a1d3e04fc8a4bddc9736bec197cd2deaa">optimization_horizon_</a> / <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>;</div>
-<div class="line"><span class="lineno">  419</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt;= <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++i) trajectory_planning_msgs::trajectory_access::setT(*trajectory, i * dt, i);</div>
-<div class="line"><span class="lineno">  420</span> </div>
-<div class="line"><span class="lineno">  421</span>  <span class="comment">// check if the reference trajectory is standstill</span></div>
-<div class="line"><span class="lineno">  422</span>  <span class="keywordflow">if</span> (trajectory_planning_msgs::trajectory_access::getStandstill(<a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>)) {</div>
-<div class="line"><span class="lineno">  423</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;Standstill trajectory. Skipping planning cycle. Publish standstill trajectory.&quot;</span>);</div>
-<div class="line"><span class="lineno">  424</span>    <span class="comment">// transform trajectory to output frame</span></div>
-<div class="line"><span class="lineno">  425</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a821d2b26f2423dabfa63a1452f239d89">trajectory2outputFrame</a>(*trajectory)) {</div>
-<div class="line"><span class="lineno">  426</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  427</span>    }</div>
-<div class="line"><span class="lineno">  428</span>    trajectory_planning_msgs::trajectory_access::setStandstill(*trajectory, <span class="keyword">true</span>);</div>
-<div class="line"><span class="lineno">  429</span>    <a class="code hl_variable" href="#ae1bd5cd2a3cfb0a0e33730cb827c3d4b">trajectory_pub_</a>-&gt;publish(std::move(trajectory));</div>
-<div class="line"><span class="lineno">  430</span>    <span class="comment">// Invalidate the warm start and reset the solver once when entering standstill.</span></div>
-<div class="line"><span class="lineno">  431</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.empty()) {</div>
-<div class="line"><span class="lineno">  432</span>      <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.clear();</div>
-<div class="line"><span class="lineno">  433</span>      <a class="code hl_function" href="#af807a3da3799663fa5731d5bf70e4f49">resetSolver</a>();</div>
-<div class="line"><span class="lineno">  434</span>    }</div>
-<div class="line"><span class="lineno">  435</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  436</span>  }</div>
-<div class="line"><span class="lineno">  437</span> </div>
-<div class="line"><span class="lineno">  438</span>  PerformanceMetrics metrics;</div>
-<div class="line"><span class="lineno">  439</span>  metrics.cycle = ++<a class="code hl_variable" href="#a816d61188165d047465614423e5afcef">logging_cycle_</a>;</div>
-<div class="line"><span class="lineno">  440</span>  metrics.ego_stamp_ns = rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp).nanoseconds();</div>
-<div class="line"><span class="lineno">  441</span>  metrics.reference_stamp_ns = rclcpp::Time(<a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>.header.stamp).nanoseconds();</div>
-<div class="line"><span class="lineno">  442</span>  metrics.route_stamp_ns = rclcpp::Time(<a class="code hl_variable" href="#a84f425d9bb3d78f60b7bb1c2b66577a1">route_</a>.header.stamp).nanoseconds();</div>
-<div class="line"><span class="lineno">  443</span>  metrics.reference_points = trajectory_planning_msgs::trajectory_access::getSamplePointSize(<a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>);</div>
-<div class="line"><span class="lineno">  444</span>  metrics.objects = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#ab1d5ae80292cbf6f195756e11edd329e">object_list_</a>.objects.size());</div>
-<div class="line"><span class="lineno">  445</span>  <span class="keyword">auto</span> logCompletedCycle = [&amp;]() {</div>
-<div class="line"><span class="lineno">  446</span>    metrics.cycle_ms = elapsedMilliseconds(cycle_start);</div>
-<div class="line"><span class="lineno">  447</span>    metrics.postprocessing_ms = metrics.cycle_ms - metrics.preprocessing_ms - metrics.solve_wall_ms;</div>
-<div class="line"><span class="lineno">  448</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ad5e51efe36ca3c4750cf47b80f3ad7d0">performance_logger_</a>) {</div>
-<div class="line"><span class="lineno">  449</span>      <a class="code hl_variable" href="#ad5e51efe36ca3c4750cf47b80f3ad7d0">performance_logger_</a>-&gt;write(metrics);</div>
-<div class="line"><span class="lineno">  450</span>    }</div>
-<div class="line"><span class="lineno">  451</span>  };</div>
-<div class="line"><span class="lineno">  452</span> </div>
-<div class="line"><span class="lineno">  453</span>  <span class="comment">// set initial state</span></div>
-<div class="line"><span class="lineno">  454</span>  std::vector&lt;double&gt; x_init(*<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx, 0.0);</div>
-<div class="line"><span class="lineno">  455</span>  <span class="keywordflow">if</span> (!trajectory_planning_msgs::trajectory_access::getStandstill(<a class="code hl_variable" href="#a3b61346434e98fa015bedf600b63b485">latest_valid_trajectory_</a>)) {</div>
-<div class="line"><span class="lineno">  456</span>    x_init = <a class="code hl_variable" href="#a6657c26e4ba4a03ee5d8d1bf607bee8d">high_level_stabilization_</a> ? <a class="code hl_function" href="#af957e3ce5708a95a27b6d098fd53b7c7">getHighLevelX0</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>) : <a class="code hl_function" href="#ab564c065e9aa420bc5d231df885a7d6c">getBiLevelX0</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>);</div>
-<div class="line"><span class="lineno">  457</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  458</span>    RCLCPP_WARN(this-&gt;get_logger(),</div>
-<div class="line"><span class="lineno">  459</span>                <span class="stringliteral">&quot;Latest available trajectory is standstill. Using ego data for initial state (high-level initialization).&quot;</span>);</div>
-<div class="line"><span class="lineno">  460</span>    x_init = <a class="code hl_function" href="#af957e3ce5708a95a27b6d098fd53b7c7">getHighLevelX0</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>);</div>
-<div class="line"><span class="lineno">  461</span>    <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.clear();  <span class="comment">// rebuild the warm start from zero controls after a standstill trajectory.</span></div>
-<div class="line"><span class="lineno">  462</span>  }</div>
-<div class="line"><span class="lineno">  463</span> </div>
-<div class="line"><span class="lineno">  464</span>  <span class="comment">// project stationary initial states onto forward-only motion.</span></div>
-<div class="line"><span class="lineno">  465</span>  x_init[3] = std::max(x_init[3], 0.0);</div>
-<div class="line"><span class="lineno">  466</span>  <span class="keywordflow">if</span> (x_init[3] == 0.0) {</div>
-<div class="line"><span class="lineno">  467</span>    x_init[4] = std::max(x_init[4], 0.0);</div>
-<div class="line"><span class="lineno">  468</span>  }</div>
-<div class="line"><span class="lineno">  469</span> </div>
-<div class="line"><span class="lineno">  470</span>  <span class="comment">// debug print of initial state</span></div>
-<div class="line"><span class="lineno">  471</span>  std::stringstream ss;</div>
-<div class="line"><span class="lineno">  472</span>  ss &lt;&lt; <span class="stringliteral">&quot;Initial state: &quot;</span>;</div>
-<div class="line"><span class="lineno">  473</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; x_init.size(); ++i) ss &lt;&lt; <span class="stringliteral">&quot;x[&quot;</span> &lt;&lt; i &lt;&lt; <span class="stringliteral">&quot;]: &quot;</span> &lt;&lt; x_init[i] &lt;&lt; (i != x_init.size() - 1 ? <span class="stringliteral">&quot;, &quot;</span> : <span class="stringliteral">&quot;&quot;</span>);</div>
-<div class="line"><span class="lineno">  474</span>  RCLCPP_DEBUG(this-&gt;get_logger(), <span class="stringliteral">&quot;%s&quot;</span>, ss.str().c_str());</div>
-<div class="line"><span class="lineno">  475</span> </div>
-<div class="line"><span class="lineno">  476</span>  ocp_nlp_constraints_model_set(<a class="code hl_variable" href="#a6dff0e6a6d3dfa057549bb13ac28e946">nlp_config_</a>, <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>, <a class="code hl_variable" href="#a9293600d315ad34e083ec954054c782c">nlp_in_</a>, <a class="code hl_variable" href="#a105fab57771562708a779fa0a7bb3d51">nlp_out_</a>, 0, <span class="stringliteral">&quot;lbx&quot;</span>, x_init.data());</div>
-<div class="line"><span class="lineno">  477</span>  ocp_nlp_constraints_model_set(<a class="code hl_variable" href="#a6dff0e6a6d3dfa057549bb13ac28e946">nlp_config_</a>, <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>, <a class="code hl_variable" href="#a9293600d315ad34e083ec954054c782c">nlp_in_</a>, <a class="code hl_variable" href="#a105fab57771562708a779fa0a7bb3d51">nlp_out_</a>, 0, <span class="stringliteral">&quot;ubx&quot;</span>, x_init.data());</div>
-<div class="line"><span class="lineno">  478</span> </div>
-<div class="line"><span class="lineno">  479</span>  <span class="comment">// update inputs to the ocp; skip planning cycle if update fails</span></div>
-<div class="line"><span class="lineno">  480</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a84f15728110ca0753b6bf22172ce9f73">updateOcpInputs</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>, <a class="code hl_variable" href="#ab1d5ae80292cbf6f195756e11edd329e">object_list_</a>, <a class="code hl_variable" href="#a84f425d9bb3d78f60b7bb1c2b66577a1">route_</a>, <a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>)) {</div>
-<div class="line"><span class="lineno">  481</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;Failed to update inputs. Skipping planning cycle.&quot;</span>);</div>
-<div class="line"><span class="lineno">  482</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  483</span>  }</div>
-<div class="line"><span class="lineno">  484</span> </div>
-<div class="line"><span class="lineno">  485</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#af2f1578d587708b268538af3ea770bfd">setInitialGuess</a>(x_init, rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp))) {</div>
-<div class="line"><span class="lineno">  486</span>    <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.clear();</div>
-<div class="line"><span class="lineno">  487</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  488</span>  }</div>
-<div class="line"><span class="lineno">  489</span> </div>
-<div class="line"><span class="lineno">  490</span>  <span class="comment">// start solving the OCP</span></div>
-<div class="line"><span class="lineno">  491</span>  <span class="comment">// first solve the relaxed OCP (if configured and necessary)</span></div>
-<div class="line"><span class="lineno">  492</span>  <span class="comment">// then solve the constrained OCP using either the relaxed solution or the regular warm start</span></div>
-<div class="line"><span class="lineno">  493</span>  <span class="keyword">const</span> <span class="keyword">auto</span> solve_start = SteadyClock::now();</div>
-<div class="line"><span class="lineno">  494</span>  metrics.preprocessing_ms = elapsedMilliseconds(cycle_start, solve_start);</div>
-<div class="line"><span class="lineno">  495</span>  <span class="keyword">const</span> <span class="keyword">auto</span>* solver_opts = <a class="code hl_function" href="namespacetrajectory__optimization.html#ac396ee302d5dfbf18626cdf6902d4508">trajectory_optimization::acados_get_common_nlp_opts</a>(<a class="code hl_variable" href="#a6dff0e6a6d3dfa057549bb13ac28e946">nlp_config_</a>, <a class="code hl_variable" href="#a0ecdb0d5535d6b68233a4a703a4e0783">nlp_opts_</a>);</div>
-<div class="line"><span class="lineno">  496</span>  <span class="keywordtype">bool</span> finite_solution = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  497</span>  <span class="keywordtype">bool</span> primal_feasible = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  498</span> </div>
-<div class="line"><span class="lineno">  499</span>  <span class="comment">// solve the relaxed OCP (if configured and necessary)</span></div>
-<div class="line"><span class="lineno">  500</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ae5a2b5e93dee6ad66ad8e5f819a1a8d3">two_stage_optimization_</a> &amp;&amp; (<a class="code hl_variable" href="#a43be8fdd4d8c05e9db8d02d4833e3579">consider_boundaries_</a> != <a class="code hl_enumvalue" href="#ab9e7fb45492cd6aea421f66528fefaf6a44c0a5aaad47a05b93c92fbccb076a50">CONSIDER_BOUNDARIES::NO_BOUNDS</a> || <a class="code hl_variable" href="#a91f42bd5452b5740cccbc3e2633835f3">object_constraints_active_</a>)) {</div>
-<div class="line"><span class="lineno">  501</span>    metrics.relaxed_attempted = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  502</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a39e0d54506a1eae79a3a1a820e10db09">setSafetyConstraintActivation</a>(<span class="keyword">false</span>)) <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  503</span> </div>
-<div class="line"><span class="lineno">  504</span>    <a class="code hl_function" href="#a88c4ed0bae64d1638e3fb58aa54a965f">setSolverTimeout</a>(<a class="code hl_variable" href="#a24d3e863de0f96c9113e7d72b37943d6">relaxed_solve_timeout_ms_</a>);</div>
-<div class="line"><span class="lineno">  505</span>    <span class="keyword">const</span> <span class="keyword">auto</span> relaxed_solve_start = SteadyClock::now();</div>
-<div class="line"><span class="lineno">  506</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> relaxed_primal_feasible = <a class="code hl_function" href="#a82324dc80839fbbf87b65feb183d0869">solveAndValidate</a>(metrics, finite_solution);</div>
-<div class="line"><span class="lineno">  507</span>    metrics.relaxed_solve_wall_ms = elapsedMilliseconds(relaxed_solve_start);</div>
-<div class="line"><span class="lineno">  508</span>    metrics.relaxed_status = metrics.status;</div>
-<div class="line"><span class="lineno">  509</span> </div>
-<div class="line"><span class="lineno">  510</span>    <span class="comment">// evaluate the relaxed residuals before restoration, but retain its nlp_out_</span></div>
-<div class="line"><span class="lineno">  511</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a39e0d54506a1eae79a3a1a820e10db09">setSafetyConstraintActivation</a>(<span class="keyword">true</span>)) <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  512</span> </div>
-<div class="line"><span class="lineno">  513</span>    <span class="keywordflow">if</span> (!relaxed_primal_feasible) {</div>
-<div class="line"><span class="lineno">  514</span>      metrics.failure_phase = <span class="stringliteral">&quot;relaxed&quot;</span>;</div>
-<div class="line"><span class="lineno">  515</span>      metrics.solve_wall_ms = elapsedMilliseconds(solve_start);</div>
-<div class="line"><span class="lineno">  516</span>      <a class="code hl_function" href="#a100503c99739cdf429e92a3353726cc2">printSolution</a>(metrics);</div>
-<div class="line"><span class="lineno">  517</span>      RCLCPP_WARN(get_logger(),</div>
-<div class="line"><span class="lineno">  518</span>                  <span class="stringliteral">&quot;Rejecting relaxed initialization: status=%d finite=%d primal residuals=[eq=%e, ineq=%e] &quot;</span></div>
-<div class="line"><span class="lineno">  519</span>                  <span class="stringliteral">&quot;tolerances=[eq=%e, ineq=%e].&quot;</span>,</div>
-<div class="line"><span class="lineno">  520</span>                  metrics.status, finite_solution, metrics.res_eq, metrics.res_ineq, solver_opts-&gt;tol_eq, solver_opts-&gt;tol_ineq);</div>
-<div class="line"><span class="lineno">  521</span>      <a class="code hl_function" href="#af807a3da3799663fa5731d5bf70e4f49">resetSolver</a>();</div>
-<div class="line"><span class="lineno">  522</span>      logCompletedCycle();</div>
-<div class="line"><span class="lineno">  523</span>      <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  524</span>    }</div>
-<div class="line"><span class="lineno">  525</span>  }</div>
-<div class="line"><span class="lineno">  526</span> </div>
-<div class="line"><span class="lineno">  527</span>  <span class="comment">// solve the constrained OCP using either the relaxed solution or the regular warm start</span></div>
-<div class="line"><span class="lineno">  528</span>  <a class="code hl_function" href="#a88c4ed0bae64d1638e3fb58aa54a965f">setSolverTimeout</a>(<a class="code hl_variable" href="#a56ea9c43372bf9d2b095cc77869be6a0">constrained_solve_timeout_ms_</a>);</div>
-<div class="line"><span class="lineno">  529</span>  <span class="keyword">const</span> <span class="keyword">auto</span> constrained_solve_start = SteadyClock::now();</div>
-<div class="line"><span class="lineno">  530</span>  primal_feasible = <a class="code hl_function" href="#a82324dc80839fbbf87b65feb183d0869">solveAndValidate</a>(metrics, finite_solution);</div>
-<div class="line"><span class="lineno">  531</span>  metrics.constrained_solve_wall_ms = elapsedMilliseconds(constrained_solve_start);</div>
-<div class="line"><span class="lineno">  532</span>  metrics.solve_wall_ms = elapsedMilliseconds(solve_start);</div>
-<div class="line"><span class="lineno">  533</span> </div>
-<div class="line"><span class="lineno">  534</span>  <span class="keywordflow">if</span> (!primal_feasible) {</div>
-<div class="line"><span class="lineno">  535</span>    metrics.failure_phase = <span class="stringliteral">&quot;constrained&quot;</span>;</div>
-<div class="line"><span class="lineno">  536</span>    <a class="code hl_function" href="#a100503c99739cdf429e92a3353726cc2">printSolution</a>(metrics);</div>
-<div class="line"><span class="lineno">  537</span>    RCLCPP_WARN(this-&gt;get_logger(),</div>
-<div class="line"><span class="lineno">  538</span>                <span class="stringliteral">&quot;Rejecting solver output: status=%d finite=%d primal residuals=[eq=%e, ineq=%e] tolerances=[eq=%e, ineq=%e].&quot;</span>,</div>
-<div class="line"><span class="lineno">  539</span>                metrics.status, finite_solution, metrics.res_eq, metrics.res_ineq, solver_opts-&gt;tol_eq, solver_opts-&gt;tol_ineq);</div>
-<div class="line"><span class="lineno">  540</span>    <span class="keywordflow">if</span> (finite_solution &amp;&amp; <a class="code hl_variable" href="#ad5e51efe36ca3c4750cf47b80f3ad7d0">performance_logger_</a>) {</div>
-<div class="line"><span class="lineno">  541</span>      <a class="code hl_function" href="classtrajectory__optimization_1_1PerformanceLogger.html#a1c4212ba0bde17e494ff1734dde7bc6b">PerformanceLogger::collectConstraintDiagnostics</a>(metrics, <a class="code hl_variable" href="#a6aeb751f66eaafe959067942720653e0">nlp_solver_</a>, <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[0]));</div>
-<div class="line"><span class="lineno">  542</span>    }</div>
-<div class="line"><span class="lineno">  543</span>    <span class="comment">// keep the last published solution as warm-start source</span></div>
-<div class="line"><span class="lineno">  544</span>    <a class="code hl_function" href="#af807a3da3799663fa5731d5bf70e4f49">resetSolver</a>();</div>
-<div class="line"><span class="lineno">  545</span>    logCompletedCycle();</div>
-<div class="line"><span class="lineno">  546</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  547</span>  }</div>
-<div class="line"><span class="lineno">  548</span> </div>
-<div class="line"><span class="lineno">  549</span>  <span class="comment">// Remove negative roundoff within the accepted feasibility tolerance.</span></div>
-<div class="line"><span class="lineno">  550</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> stage = 0; stage &lt;= <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++stage) {</div>
-<div class="line"><span class="lineno">  551</span>    <a class="code hl_variable" href="#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[stage * *<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 3] = std::max(<a class="code hl_variable" href="#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[stage * *<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 3], 0.0);</div>
-<div class="line"><span class="lineno">  552</span>  }</div>
-<div class="line"><span class="lineno">  553</span> </div>
-<div class="line"><span class="lineno">  554</span>  <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a> = <a class="code hl_variable" href="#a67fbbecac43f98ce0e979f66916b306f">utraj_</a>;</div>
-<div class="line"><span class="lineno">  555</span>  <a class="code hl_variable" href="#ad4b6fd6b1749442576fad10c445f1e3e">control_guess_stamp_</a> = rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp);</div>
-<div class="line"><span class="lineno">  556</span> </div>
-<div class="line"><span class="lineno">  557</span>  <a class="code hl_function" href="#a100503c99739cdf429e92a3353726cc2">printSolution</a>(metrics);</div>
-<div class="line"><span class="lineno">  558</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abe7351f9f61300991a044ab68da9d0c9">debug_viz_</a>) {</div>
-<div class="line"><span class="lineno">  559</span>    <a class="code hl_function" href="#a9e00ac13157837954706382a1376da54">vizObjectBoxes</a>(<a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>);</div>
-<div class="line"><span class="lineno">  560</span>    <a class="code hl_function" href="#a2e3f8027d19de02a4d891cbcb7ffc3a3">vizEgoBoxes</a>(<a class="code hl_variable" href="#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>, <a class="code hl_variable" href="#aa830c9ae865ebbcfbb6ed71a869d08c3">model_name_</a>);</div>
-<div class="line"><span class="lineno">  561</span>  }</div>
-<div class="line"><span class="lineno">  562</span> </div>
-<div class="line"><span class="lineno">  563</span>  <span class="comment">// convert output into trajectory message</span></div>
-<div class="line"><span class="lineno">  564</span>  <a class="code hl_function" href="#a6cadb78ac010b37b50e4c7ac9ea67e37">convertToTrajectoryMsg</a>(*trajectory);</div>
-<div class="line"><span class="lineno">  565</span> </div>
-<div class="line"><span class="lineno">  566</span>  <span class="keywordtype">bool</span> standstill = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  567</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; trajectory_planning_msgs::trajectory_access::getSamplePointSize(*trajectory); ++i) {</div>
-<div class="line"><span class="lineno">  568</span>    <span class="keywordflow">if</span> (trajectory_planning_msgs::trajectory_access::getV(*trajectory, i) &gt; <a class="code hl_variable" href="#a4957bf3fa75d57bc1c29f46dbb381889">standstill_threshold_</a>) standstill = <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  569</span>  }</div>
-<div class="line"><span class="lineno">  570</span>  trajectory_planning_msgs::trajectory_access::setStandstill(*trajectory, standstill);</div>
-<div class="line"><span class="lineno">  571</span> </div>
-<div class="line"><span class="lineno">  572</span>  <span class="comment">// transform trajectory to output frame</span></div>
-<div class="line"><span class="lineno">  573</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a821d2b26f2423dabfa63a1452f239d89">trajectory2outputFrame</a>(*trajectory)) {</div>
-<div class="line"><span class="lineno">  574</span>    logCompletedCycle();</div>
-<div class="line"><span class="lineno">  575</span>    <span class="keywordflow">return</span>;</div>
-<div class="line"><span class="lineno">  576</span>  }</div>
-<div class="line"><span class="lineno">  577</span> </div>
-<div class="line"><span class="lineno">  578</span>  <a class="code hl_variable" href="#a3b61346434e98fa015bedf600b63b485">latest_valid_trajectory_</a> = *trajectory;</div>
-<div class="line"><span class="lineno">  579</span>  <a class="code hl_variable" href="#ae1bd5cd2a3cfb0a0e33730cb827c3d4b">trajectory_pub_</a>-&gt;publish(std::move(trajectory));</div>
-<div class="line"><span class="lineno">  580</span>  metrics.published = <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  581</span>  logCompletedCycle();</div>
-<div class="line"><span class="lineno">  582</span>  <span class="keyword">const</span> <span class="keywordtype">char</span>* cycle_time_color = metrics.cycle_ms &lt;= 100.0 ? <span class="stringliteral">&quot;\x1b[32m&quot;</span> : <span class="stringliteral">&quot;\x1b[31m&quot;</span>;</div>
-<div class="line"><span class="lineno">  583</span>  <span class="keywordflow">if</span> (metrics.cycle_ms &gt; 100.0) {</div>
-<div class="line"><span class="lineno">  584</span>    <span class="keywordflow">if</span> (metrics.relaxed_attempted) {</div>
-<div class="line"><span class="lineno">  585</span>      RCLCPP_INFO(this-&gt;get_logger(),</div>
-<div class="line"><span class="lineno">  586</span>                  <span class="stringliteral">&quot;Published trajectory (cycle: %s%.2f ms\x1b[0m; relaxed solve: %.2f ms; constrained solve: %.2f ms)&quot;</span>,</div>
-<div class="line"><span class="lineno">  587</span>                  cycle_time_color, metrics.cycle_ms, metrics.relaxed_solve_wall_ms, metrics.constrained_solve_wall_ms);</div>
-<div class="line"><span class="lineno">  588</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  589</span>      RCLCPP_INFO(this-&gt;get_logger(), <span class="stringliteral">&quot;Published trajectory (cycle: %s%.2f ms\x1b[0m; constrained solve: %.2f ms)&quot;</span>,</div>
-<div class="line"><span class="lineno">  590</span>                  cycle_time_color, metrics.cycle_ms, metrics.constrained_solve_wall_ms);</div>
-<div class="line"><span class="lineno">  591</span>    }</div>
-<div class="line"><span class="lineno">  592</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  593</span>    RCLCPP_INFO(this-&gt;get_logger(), <span class="stringliteral">&quot;Published trajectory (cycle: %s%.2f ms\x1b[0m)&quot;</span>, cycle_time_color, metrics.cycle_ms);</div>
-<div class="line"><span class="lineno">  594</span>  }</div>
-<div class="line"><span class="lineno">  595</span>}</div>
+<div class="line"><span class="lineno">  417</span>  <span class="keyword">const</span> <span class="keyword">auto</span> cycle_start = SteadyClock::now();</div>
+<div class="line"><span class="lineno">  418</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abe7351f9f61300991a044ab68da9d0c9">debug_viz_</a>) <a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>.clear();</div>
+<div class="line"><span class="lineno">  419</span>  <span class="keywordflow">if</span> (rclcpp::Time(this-&gt;now()) - rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp) &gt; rclcpp::Duration::from_seconds(<a class="code hl_variable" href="#ade2cd86e4f545da5df33be19323bde23">ego_data_timeout_</a>)) {</div>
+<div class="line"><span class="lineno">  420</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;EgoData outdated. Skipping planning cycle.&quot;</span>);</div>
+<div class="line"><span class="lineno">  421</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  422</span>  }</div>
+<div class="line"><span class="lineno">  423</span>  <span class="comment">// init trajectory message and set header</span></div>
+<div class="line"><span class="lineno">  424</span>  trajectory_planning_msgs::msg::Trajectory::UniquePtr trajectory = std::make_unique&lt;trajectory_planning_msgs::msg::Trajectory&gt;();</div>
+<div class="line"><span class="lineno">  425</span>  <a class="code hl_function" href="#a510113136c80306fb5623dbc06028bab">initializeTrajectory</a>(*trajectory);</div>
+<div class="line"><span class="lineno">  426</span> </div>
+<div class="line"><span class="lineno">  427</span>  trajectory-&gt;header.frame_id = <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>;</div>
+<div class="line"><span class="lineno">  428</span>  trajectory-&gt;header.stamp = <a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp;  <span class="comment">// use latest ego_data stamp as trajectory stamp</span></div>
+<div class="line"><span class="lineno">  429</span> </div>
+<div class="line"><span class="lineno">  430</span>  <span class="comment">// init time-steps of trajectory to ensure increasing time-steps even for standstill trajectories</span></div>
+<div class="line"><span class="lineno">  431</span>  <span class="keywordtype">double</span> dt = <a class="code hl_variable" href="#a1d3e04fc8a4bddc9736bec197cd2deaa">optimization_horizon_</a> / <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>;</div>
+<div class="line"><span class="lineno">  432</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt;= <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++i) trajectory_planning_msgs::trajectory_access::setT(*trajectory, i * dt, i);</div>
+<div class="line"><span class="lineno">  433</span> </div>
+<div class="line"><span class="lineno">  434</span>  <span class="comment">// check if the reference trajectory is standstill</span></div>
+<div class="line"><span class="lineno">  435</span>  <span class="keywordflow">if</span> (trajectory_planning_msgs::trajectory_access::getStandstill(<a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>)) {</div>
+<div class="line"><span class="lineno">  436</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;Standstill trajectory. Skipping planning cycle. Publish standstill trajectory.&quot;</span>);</div>
+<div class="line"><span class="lineno">  437</span>    <span class="comment">// transform trajectory to output frame</span></div>
+<div class="line"><span class="lineno">  438</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a821d2b26f2423dabfa63a1452f239d89">trajectory2outputFrame</a>(*trajectory)) {</div>
+<div class="line"><span class="lineno">  439</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  440</span>    }</div>
+<div class="line"><span class="lineno">  441</span>    trajectory_planning_msgs::trajectory_access::setStandstill(*trajectory, <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">  442</span>    <a class="code hl_variable" href="#ae1bd5cd2a3cfb0a0e33730cb827c3d4b">trajectory_pub_</a>-&gt;publish(std::move(trajectory));</div>
+<div class="line"><span class="lineno">  443</span>    <span class="comment">// Invalidate the warm start and reset the solver once when entering standstill.</span></div>
+<div class="line"><span class="lineno">  444</span>    <span class="keywordflow">if</span> (!<a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.empty()) {</div>
+<div class="line"><span class="lineno">  445</span>      <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.clear();</div>
+<div class="line"><span class="lineno">  446</span>      <a class="code hl_function" href="#af807a3da3799663fa5731d5bf70e4f49">resetSolver</a>();</div>
+<div class="line"><span class="lineno">  447</span>    }</div>
+<div class="line"><span class="lineno">  448</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  449</span>  }</div>
+<div class="line"><span class="lineno">  450</span> </div>
+<div class="line"><span class="lineno">  451</span>  PerformanceMetrics metrics;</div>
+<div class="line"><span class="lineno">  452</span>  metrics.cycle = ++<a class="code hl_variable" href="#a816d61188165d047465614423e5afcef">logging_cycle_</a>;</div>
+<div class="line"><span class="lineno">  453</span>  metrics.ego_stamp_ns = rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp).nanoseconds();</div>
+<div class="line"><span class="lineno">  454</span>  metrics.reference_stamp_ns = rclcpp::Time(<a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>.header.stamp).nanoseconds();</div>
+<div class="line"><span class="lineno">  455</span>  metrics.route_stamp_ns = rclcpp::Time(<a class="code hl_variable" href="#a84f425d9bb3d78f60b7bb1c2b66577a1">route_</a>.header.stamp).nanoseconds();</div>
+<div class="line"><span class="lineno">  456</span>  metrics.reference_points = trajectory_planning_msgs::trajectory_access::getSamplePointSize(<a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>);</div>
+<div class="line"><span class="lineno">  457</span>  metrics.objects = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#ab1d5ae80292cbf6f195756e11edd329e">object_list_</a>.objects.size());</div>
+<div class="line"><span class="lineno">  458</span>  <span class="keyword">auto</span> logCompletedCycle = [&amp;]() {</div>
+<div class="line"><span class="lineno">  459</span>    metrics.cycle_ms = elapsedMilliseconds(cycle_start);</div>
+<div class="line"><span class="lineno">  460</span>    metrics.postprocessing_ms = metrics.cycle_ms - metrics.preprocessing_ms - metrics.solve_wall_ms;</div>
+<div class="line"><span class="lineno">  461</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ad5e51efe36ca3c4750cf47b80f3ad7d0">performance_logger_</a>) {</div>
+<div class="line"><span class="lineno">  462</span>      <a class="code hl_variable" href="#ad5e51efe36ca3c4750cf47b80f3ad7d0">performance_logger_</a>-&gt;write(metrics);</div>
+<div class="line"><span class="lineno">  463</span>    }</div>
+<div class="line"><span class="lineno">  464</span>  };</div>
+<div class="line"><span class="lineno">  465</span> </div>
+<div class="line"><span class="lineno">  466</span>  <span class="comment">// set initial state</span></div>
+<div class="line"><span class="lineno">  467</span>  std::vector&lt;double&gt; x_init(*<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx, 0.0);</div>
+<div class="line"><span class="lineno">  468</span>  <span class="keywordflow">if</span> (!trajectory_planning_msgs::trajectory_access::getStandstill(<a class="code hl_variable" href="#a3b61346434e98fa015bedf600b63b485">latest_valid_trajectory_</a>)) {</div>
+<div class="line"><span class="lineno">  469</span>    x_init = <a class="code hl_variable" href="#a6657c26e4ba4a03ee5d8d1bf607bee8d">high_level_stabilization_</a> ? <a class="code hl_function" href="#af957e3ce5708a95a27b6d098fd53b7c7">getHighLevelX0</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>) : <a class="code hl_function" href="#ab564c065e9aa420bc5d231df885a7d6c">getBiLevelX0</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>);</div>
+<div class="line"><span class="lineno">  470</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  471</span>    RCLCPP_WARN(this-&gt;get_logger(),</div>
+<div class="line"><span class="lineno">  472</span>                <span class="stringliteral">&quot;Latest available trajectory is standstill. Using ego data for initial state (high-level initialization).&quot;</span>);</div>
+<div class="line"><span class="lineno">  473</span>    x_init = <a class="code hl_function" href="#af957e3ce5708a95a27b6d098fd53b7c7">getHighLevelX0</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>);</div>
+<div class="line"><span class="lineno">  474</span>    <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.clear();  <span class="comment">// rebuild the warm start from zero controls after a standstill trajectory.</span></div>
+<div class="line"><span class="lineno">  475</span>  }</div>
+<div class="line"><span class="lineno">  476</span> </div>
+<div class="line"><span class="lineno">  477</span>  <span class="comment">// project stationary initial states onto forward-only motion.</span></div>
+<div class="line"><span class="lineno">  478</span>  x_init[3] = std::max(x_init[3], 0.0);</div>
+<div class="line"><span class="lineno">  479</span>  <span class="keywordflow">if</span> (x_init[3] == 0.0) {</div>
+<div class="line"><span class="lineno">  480</span>    x_init[4] = std::max(x_init[4], 0.0);</div>
+<div class="line"><span class="lineno">  481</span>  }</div>
+<div class="line"><span class="lineno">  482</span> </div>
+<div class="line"><span class="lineno">  483</span>  <span class="comment">// debug print of initial state</span></div>
+<div class="line"><span class="lineno">  484</span>  std::stringstream ss;</div>
+<div class="line"><span class="lineno">  485</span>  ss &lt;&lt; <span class="stringliteral">&quot;Initial state: &quot;</span>;</div>
+<div class="line"><span class="lineno">  486</span>  <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> i = 0; i &lt; x_init.size(); ++i) ss &lt;&lt; <span class="stringliteral">&quot;x[&quot;</span> &lt;&lt; i &lt;&lt; <span class="stringliteral">&quot;]: &quot;</span> &lt;&lt; x_init[i] &lt;&lt; (i != x_init.size() - 1 ? <span class="stringliteral">&quot;, &quot;</span> : <span class="stringliteral">&quot;&quot;</span>);</div>
+<div class="line"><span class="lineno">  487</span>  RCLCPP_DEBUG(this-&gt;get_logger(), <span class="stringliteral">&quot;%s&quot;</span>, ss.str().c_str());</div>
+<div class="line"><span class="lineno">  488</span> </div>
+<div class="line"><span class="lineno">  489</span>  ocp_nlp_constraints_model_set(<a class="code hl_variable" href="#a6dff0e6a6d3dfa057549bb13ac28e946">nlp_config_</a>, <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>, <a class="code hl_variable" href="#a9293600d315ad34e083ec954054c782c">nlp_in_</a>, <a class="code hl_variable" href="#a105fab57771562708a779fa0a7bb3d51">nlp_out_</a>, 0, <span class="stringliteral">&quot;lbx&quot;</span>, x_init.data());</div>
+<div class="line"><span class="lineno">  490</span>  ocp_nlp_constraints_model_set(<a class="code hl_variable" href="#a6dff0e6a6d3dfa057549bb13ac28e946">nlp_config_</a>, <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>, <a class="code hl_variable" href="#a9293600d315ad34e083ec954054c782c">nlp_in_</a>, <a class="code hl_variable" href="#a105fab57771562708a779fa0a7bb3d51">nlp_out_</a>, 0, <span class="stringliteral">&quot;ubx&quot;</span>, x_init.data());</div>
+<div class="line"><span class="lineno">  491</span> </div>
+<div class="line"><span class="lineno">  492</span>  <span class="comment">// update inputs to the ocp; skip planning cycle if update fails</span></div>
+<div class="line"><span class="lineno">  493</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a84f15728110ca0753b6bf22172ce9f73">updateOcpInputs</a>(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>, <a class="code hl_variable" href="#ab1d5ae80292cbf6f195756e11edd329e">object_list_</a>, <a class="code hl_variable" href="#a84f425d9bb3d78f60b7bb1c2b66577a1">route_</a>, <a class="code hl_variable" href="#a199d9137d23359428b7bd6f1df239149">reference_trajectory_</a>)) {</div>
+<div class="line"><span class="lineno">  494</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;Failed to update inputs. Skipping planning cycle.&quot;</span>);</div>
+<div class="line"><span class="lineno">  495</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  496</span>  }</div>
+<div class="line"><span class="lineno">  497</span> </div>
+<div class="line"><span class="lineno">  498</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#af2f1578d587708b268538af3ea770bfd">setInitialGuess</a>(x_init, rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp))) {</div>
+<div class="line"><span class="lineno">  499</span>    <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.clear();</div>
+<div class="line"><span class="lineno">  500</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  501</span>  }</div>
+<div class="line"><span class="lineno">  502</span> </div>
+<div class="line"><span class="lineno">  503</span>  <span class="comment">// start solving the OCP</span></div>
+<div class="line"><span class="lineno">  504</span>  <span class="comment">// first solve the relaxed OCP (if configured and necessary)</span></div>
+<div class="line"><span class="lineno">  505</span>  <span class="comment">// then solve the constrained OCP using either the relaxed solution or the regular warm start</span></div>
+<div class="line"><span class="lineno">  506</span>  <span class="keyword">const</span> <span class="keyword">auto</span> solve_start = SteadyClock::now();</div>
+<div class="line"><span class="lineno">  507</span>  metrics.preprocessing_ms = elapsedMilliseconds(cycle_start, solve_start);</div>
+<div class="line"><span class="lineno">  508</span>  <span class="keyword">const</span> <span class="keyword">auto</span>* solver_opts = <a class="code hl_function" href="namespacetrajectory__optimization.html#ac396ee302d5dfbf18626cdf6902d4508">trajectory_optimization::acados_get_common_nlp_opts</a>(<a class="code hl_variable" href="#a6dff0e6a6d3dfa057549bb13ac28e946">nlp_config_</a>, <a class="code hl_variable" href="#a0ecdb0d5535d6b68233a4a703a4e0783">nlp_opts_</a>);</div>
+<div class="line"><span class="lineno">  509</span>  <span class="keywordtype">bool</span> finite_solution = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  510</span>  <span class="keywordtype">bool</span> primal_feasible = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  511</span> </div>
+<div class="line"><span class="lineno">  512</span>  <span class="comment">// solve the relaxed OCP (if configured and necessary)</span></div>
+<div class="line"><span class="lineno">  513</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#ae5a2b5e93dee6ad66ad8e5f819a1a8d3">two_stage_optimization_</a> &amp;&amp; (<a class="code hl_variable" href="#a43be8fdd4d8c05e9db8d02d4833e3579">consider_boundaries_</a> != <a class="code hl_enumvalue" href="#ab9e7fb45492cd6aea421f66528fefaf6a44c0a5aaad47a05b93c92fbccb076a50">CONSIDER_BOUNDARIES::NO_BOUNDS</a> || <a class="code hl_variable" href="#a91f42bd5452b5740cccbc3e2633835f3">object_constraints_active_</a>)) {</div>
+<div class="line"><span class="lineno">  514</span>    metrics.relaxed_attempted = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  515</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a39e0d54506a1eae79a3a1a820e10db09">setSafetyConstraintActivation</a>(<span class="keyword">false</span>)) <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  516</span> </div>
+<div class="line"><span class="lineno">  517</span>    <a class="code hl_function" href="#a88c4ed0bae64d1638e3fb58aa54a965f">setSolverTimeout</a>(<a class="code hl_variable" href="#a24d3e863de0f96c9113e7d72b37943d6">relaxed_solve_timeout_ms_</a>);</div>
+<div class="line"><span class="lineno">  518</span>    <span class="keyword">const</span> <span class="keyword">auto</span> relaxed_solve_start = SteadyClock::now();</div>
+<div class="line"><span class="lineno">  519</span>    <span class="keyword">const</span> <span class="keywordtype">bool</span> relaxed_primal_feasible = <a class="code hl_function" href="#a82324dc80839fbbf87b65feb183d0869">solveAndValidate</a>(metrics, finite_solution);</div>
+<div class="line"><span class="lineno">  520</span>    metrics.relaxed_solve_wall_ms = elapsedMilliseconds(relaxed_solve_start);</div>
+<div class="line"><span class="lineno">  521</span>    metrics.relaxed_status = metrics.status;</div>
+<div class="line"><span class="lineno">  522</span> </div>
+<div class="line"><span class="lineno">  523</span>    <span class="comment">// evaluate the relaxed residuals before restoration, but retain its nlp_out_</span></div>
+<div class="line"><span class="lineno">  524</span>    <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a39e0d54506a1eae79a3a1a820e10db09">setSafetyConstraintActivation</a>(<span class="keyword">true</span>)) <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  525</span> </div>
+<div class="line"><span class="lineno">  526</span>    <span class="keywordflow">if</span> (!relaxed_primal_feasible) {</div>
+<div class="line"><span class="lineno">  527</span>      metrics.failure_phase = <span class="stringliteral">&quot;relaxed&quot;</span>;</div>
+<div class="line"><span class="lineno">  528</span>      metrics.solve_wall_ms = elapsedMilliseconds(solve_start);</div>
+<div class="line"><span class="lineno">  529</span>      <a class="code hl_function" href="#a100503c99739cdf429e92a3353726cc2">printSolution</a>(metrics);</div>
+<div class="line"><span class="lineno">  530</span>      RCLCPP_WARN(get_logger(),</div>
+<div class="line"><span class="lineno">  531</span>                  <span class="stringliteral">&quot;Rejecting relaxed initialization: status=%d finite=%d primal residuals=[eq=%e, ineq=%e] &quot;</span></div>
+<div class="line"><span class="lineno">  532</span>                  <span class="stringliteral">&quot;tolerances=[eq=%e, ineq=%e].&quot;</span>,</div>
+<div class="line"><span class="lineno">  533</span>                  metrics.status, finite_solution, metrics.res_eq, metrics.res_ineq, solver_opts-&gt;tol_eq, solver_opts-&gt;tol_ineq);</div>
+<div class="line"><span class="lineno">  534</span>      <a class="code hl_function" href="#af807a3da3799663fa5731d5bf70e4f49">resetSolver</a>();</div>
+<div class="line"><span class="lineno">  535</span>      logCompletedCycle();</div>
+<div class="line"><span class="lineno">  536</span>      <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  537</span>    }</div>
+<div class="line"><span class="lineno">  538</span>  }</div>
+<div class="line"><span class="lineno">  539</span> </div>
+<div class="line"><span class="lineno">  540</span>  <span class="comment">// solve the constrained OCP using either the relaxed solution or the regular warm start</span></div>
+<div class="line"><span class="lineno">  541</span>  <a class="code hl_function" href="#a88c4ed0bae64d1638e3fb58aa54a965f">setSolverTimeout</a>(<a class="code hl_variable" href="#a56ea9c43372bf9d2b095cc77869be6a0">constrained_solve_timeout_ms_</a>);</div>
+<div class="line"><span class="lineno">  542</span>  <span class="keyword">const</span> <span class="keyword">auto</span> constrained_solve_start = SteadyClock::now();</div>
+<div class="line"><span class="lineno">  543</span>  primal_feasible = <a class="code hl_function" href="#a82324dc80839fbbf87b65feb183d0869">solveAndValidate</a>(metrics, finite_solution);</div>
+<div class="line"><span class="lineno">  544</span>  metrics.constrained_solve_wall_ms = elapsedMilliseconds(constrained_solve_start);</div>
+<div class="line"><span class="lineno">  545</span>  metrics.solve_wall_ms = elapsedMilliseconds(solve_start);</div>
+<div class="line"><span class="lineno">  546</span> </div>
+<div class="line"><span class="lineno">  547</span>  <span class="keywordflow">if</span> (!primal_feasible) {</div>
+<div class="line"><span class="lineno">  548</span>    metrics.failure_phase = <span class="stringliteral">&quot;constrained&quot;</span>;</div>
+<div class="line"><span class="lineno">  549</span>    <a class="code hl_function" href="#a100503c99739cdf429e92a3353726cc2">printSolution</a>(metrics);</div>
+<div class="line"><span class="lineno">  550</span>    RCLCPP_WARN(this-&gt;get_logger(),</div>
+<div class="line"><span class="lineno">  551</span>                <span class="stringliteral">&quot;Rejecting solver output: status=%d finite=%d primal residuals=[eq=%e, ineq=%e] tolerances=[eq=%e, ineq=%e].&quot;</span>,</div>
+<div class="line"><span class="lineno">  552</span>                metrics.status, finite_solution, metrics.res_eq, metrics.res_ineq, solver_opts-&gt;tol_eq, solver_opts-&gt;tol_ineq);</div>
+<div class="line"><span class="lineno">  553</span>    <span class="keywordflow">if</span> (finite_solution &amp;&amp; <a class="code hl_variable" href="#ad5e51efe36ca3c4750cf47b80f3ad7d0">performance_logger_</a>) {</div>
+<div class="line"><span class="lineno">  554</span>      <a class="code hl_function" href="classtrajectory__optimization_1_1PerformanceLogger.html#a1c4212ba0bde17e494ff1734dde7bc6b">PerformanceLogger::collectConstraintDiagnostics</a>(metrics, <a class="code hl_variable" href="#a6aeb751f66eaafe959067942720653e0">nlp_solver_</a>, <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>, <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[0]));</div>
+<div class="line"><span class="lineno">  555</span>    }</div>
+<div class="line"><span class="lineno">  556</span>    <span class="comment">// keep the last published solution as warm-start source</span></div>
+<div class="line"><span class="lineno">  557</span>    <a class="code hl_function" href="#af807a3da3799663fa5731d5bf70e4f49">resetSolver</a>();</div>
+<div class="line"><span class="lineno">  558</span>    logCompletedCycle();</div>
+<div class="line"><span class="lineno">  559</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  560</span>  }</div>
+<div class="line"><span class="lineno">  561</span> </div>
+<div class="line"><span class="lineno">  562</span>  <span class="comment">// Remove negative roundoff within the accepted feasibility tolerance.</span></div>
+<div class="line"><span class="lineno">  563</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> stage = 0; stage &lt;= <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++stage) {</div>
+<div class="line"><span class="lineno">  564</span>    <a class="code hl_variable" href="#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[stage * *<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 3] = std::max(<a class="code hl_variable" href="#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[stage * *<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 3], 0.0);</div>
+<div class="line"><span class="lineno">  565</span>  }</div>
+<div class="line"><span class="lineno">  566</span> </div>
+<div class="line"><span class="lineno">  567</span>  <a class="code hl_variable" href="#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a> = <a class="code hl_variable" href="#a67fbbecac43f98ce0e979f66916b306f">utraj_</a>;</div>
+<div class="line"><span class="lineno">  568</span>  <a class="code hl_variable" href="#ad4b6fd6b1749442576fad10c445f1e3e">control_guess_stamp_</a> = rclcpp::Time(<a class="code hl_variable" href="#a4ce5bfbba89096f2c6ba7e2004b6fc97">ego_data_</a>.header.stamp);</div>
+<div class="line"><span class="lineno">  569</span> </div>
+<div class="line"><span class="lineno">  570</span>  <a class="code hl_function" href="#a100503c99739cdf429e92a3353726cc2">printSolution</a>(metrics);</div>
+<div class="line"><span class="lineno">  571</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abe7351f9f61300991a044ab68da9d0c9">debug_viz_</a>) {</div>
+<div class="line"><span class="lineno">  572</span>    <a class="code hl_function" href="#a9e00ac13157837954706382a1376da54">vizObjectBoxes</a>(<a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>);</div>
+<div class="line"><span class="lineno">  573</span>    <a class="code hl_function" href="#a2e3f8027d19de02a4d891cbcb7ffc3a3">vizEgoBoxes</a>(<a class="code hl_variable" href="#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>, <a class="code hl_variable" href="#aa830c9ae865ebbcfbb6ed71a869d08c3">model_name_</a>);</div>
+<div class="line"><span class="lineno">  574</span>  }</div>
+<div class="line"><span class="lineno">  575</span> </div>
+<div class="line"><span class="lineno">  576</span>  <span class="comment">// convert output into trajectory message</span></div>
+<div class="line"><span class="lineno">  577</span>  <a class="code hl_function" href="#a6cadb78ac010b37b50e4c7ac9ea67e37">convertToTrajectoryMsg</a>(*trajectory);</div>
+<div class="line"><span class="lineno">  578</span> </div>
+<div class="line"><span class="lineno">  579</span>  <span class="keywordtype">bool</span> standstill = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  580</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; trajectory_planning_msgs::trajectory_access::getSamplePointSize(*trajectory); ++i) {</div>
+<div class="line"><span class="lineno">  581</span>    <span class="keywordflow">if</span> (trajectory_planning_msgs::trajectory_access::getV(*trajectory, i) &gt; <a class="code hl_variable" href="#a4957bf3fa75d57bc1c29f46dbb381889">standstill_threshold_</a>) standstill = <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  582</span>  }</div>
+<div class="line"><span class="lineno">  583</span>  trajectory_planning_msgs::trajectory_access::setStandstill(*trajectory, standstill);</div>
+<div class="line"><span class="lineno">  584</span> </div>
+<div class="line"><span class="lineno">  585</span>  <span class="comment">// transform trajectory to output frame</span></div>
+<div class="line"><span class="lineno">  586</span>  <span class="keywordflow">if</span> (!<a class="code hl_function" href="#a821d2b26f2423dabfa63a1452f239d89">trajectory2outputFrame</a>(*trajectory)) {</div>
+<div class="line"><span class="lineno">  587</span>    logCompletedCycle();</div>
+<div class="line"><span class="lineno">  588</span>    <span class="keywordflow">return</span>;</div>
+<div class="line"><span class="lineno">  589</span>  }</div>
+<div class="line"><span class="lineno">  590</span> </div>
+<div class="line"><span class="lineno">  591</span>  <a class="code hl_variable" href="#a3b61346434e98fa015bedf600b63b485">latest_valid_trajectory_</a> = *trajectory;</div>
+<div class="line"><span class="lineno">  592</span>  <a class="code hl_variable" href="#ae1bd5cd2a3cfb0a0e33730cb827c3d4b">trajectory_pub_</a>-&gt;publish(std::move(trajectory));</div>
+<div class="line"><span class="lineno">  593</span>  metrics.published = <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  594</span>  logCompletedCycle();</div>
+<div class="line"><span class="lineno">  595</span>  <span class="keyword">const</span> <span class="keywordtype">char</span>* cycle_time_color = metrics.cycle_ms &lt;= 100.0 ? <span class="stringliteral">&quot;\x1b[32m&quot;</span> : <span class="stringliteral">&quot;\x1b[31m&quot;</span>;</div>
+<div class="line"><span class="lineno">  596</span>  <span class="keywordflow">if</span> (metrics.cycle_ms &gt; 100.0) {</div>
+<div class="line"><span class="lineno">  597</span>    <span class="keywordflow">if</span> (metrics.relaxed_attempted) {</div>
+<div class="line"><span class="lineno">  598</span>      RCLCPP_INFO(this-&gt;get_logger(),</div>
+<div class="line"><span class="lineno">  599</span>                  <span class="stringliteral">&quot;Published trajectory (cycle: %s%.2f ms\x1b[0m; relaxed solve: %.2f ms; constrained solve: %.2f ms)&quot;</span>,</div>
+<div class="line"><span class="lineno">  600</span>                  cycle_time_color, metrics.cycle_ms, metrics.relaxed_solve_wall_ms, metrics.constrained_solve_wall_ms);</div>
+<div class="line"><span class="lineno">  601</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  602</span>      RCLCPP_INFO(this-&gt;get_logger(), <span class="stringliteral">&quot;Published trajectory (cycle: %s%.2f ms\x1b[0m; constrained solve: %.2f ms)&quot;</span>,</div>
+<div class="line"><span class="lineno">  603</span>                  cycle_time_color, metrics.cycle_ms, metrics.constrained_solve_wall_ms);</div>
+<div class="line"><span class="lineno">  604</span>    }</div>
+<div class="line"><span class="lineno">  605</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  606</span>    RCLCPP_INFO(this-&gt;get_logger(), <span class="stringliteral">&quot;Published trajectory (cycle: %s%.2f ms\x1b[0m)&quot;</span>, cycle_time_color, metrics.cycle_ms);</div>
+<div class="line"><span class="lineno">  607</span>  }</div>
+<div class="line"><span class="lineno">  608</span>}</div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1PerformanceLogger_html_a1c4212ba0bde17e494ff1734dde7bc6b"><div class="ttname"><a href="classtrajectory__optimization_1_1PerformanceLogger.html#a1c4212ba0bde17e494ff1734dde7bc6b">trajectory_optimization::PerformanceLogger::collectConstraintDiagnostics</a></div><div class="ttdeci">static void collectConstraintDiagnostics(PerformanceMetrics &amp;metrics, ocp_nlp_solver *solver, const ocp_nlp_dims *dims, int object_boxes)</div><div class="ttdoc">Collects the largest equality and inequality constraint violations from acados.</div><div class="ttdef"><b>Definition</b> <a href="performance__logger_8cpp_source.html#l00115">performance_logger.cpp:115</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a0ecdb0d5535d6b68233a4a703a4e0783"><div class="ttname"><a href="#a0ecdb0d5535d6b68233a4a703a4e0783">trajectory_optimization::TrajectoryOptimizationNode::nlp_opts_</a></div><div class="ttdeci">void * nlp_opts_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00445">trajectory_optimization_node.hpp:445</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a100503c99739cdf429e92a3353726cc2"><div class="ttname"><a href="#a100503c99739cdf429e92a3353726cc2">trajectory_optimization::TrajectoryOptimizationNode::printSolution</a></div><div class="ttdeci">void printSolution(const PerformanceMetrics &amp;metrics)</div><div class="ttdoc">Logs solver status and optional debug statistics for the last optimization run.</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00442">utils.cpp:442</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a105fab57771562708a779fa0a7bb3d51"><div class="ttname"><a href="#a105fab57771562708a779fa0a7bb3d51">trajectory_optimization::TrajectoryOptimizationNode::nlp_out_</a></div><div class="ttdeci">ocp_nlp_out * nlp_out_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00443">trajectory_optimization_node.hpp:443</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a199d9137d23359428b7bd6f1df239149"><div class="ttname"><a href="#a199d9137d23359428b7bd6f1df239149">trajectory_optimization::TrajectoryOptimizationNode::reference_trajectory_</a></div><div class="ttdeci">trajectory_planning_msgs::msg::Trajectory reference_trajectory_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00378">trajectory_optimization_node.hpp:378</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a1f540ee33ded3a5d43cf1db427e997bc"><div class="ttname"><a href="#a1f540ee33ded3a5d43cf1db427e997bc">trajectory_optimization::TrajectoryOptimizationNode::xtraj_</a></div><div class="ttdeci">std::vector&lt; double &gt; xtraj_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00447">trajectory_optimization_node.hpp:447</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a20719a735c8fb224041edeac69fb2006"><div class="ttname"><a href="#a20719a735c8fb224041edeac69fb2006">trajectory_optimization::TrajectoryOptimizationNode::routeCallback</a></div><div class="ttdeci">void routeCallback(const route_planning_msgs::msg::Route::ConstSharedPtr msg)</div><div class="ttdoc">Stores the current route used for boundary constraints when enabled.</div><div class="ttdef"><b>Definition</b> <a href="callbacks_8cpp_source.html#l00031">callbacks.cpp:31</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a2e3f8027d19de02a4d891cbcb7ffc3a3"><div class="ttname"><a href="#a2e3f8027d19de02a4d891cbcb7ffc3a3">trajectory_optimization::TrajectoryOptimizationNode::vizEgoBoxes</a></div><div class="ttdeci">void vizEgoBoxes(const std::vector&lt; double &gt; &amp;x_trajectory, const std::string &amp;model_name)</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00333">utils.cpp:333</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a39e0d54506a1eae79a3a1a820e10db09"><div class="ttname"><a href="#a39e0d54506a1eae79a3a1a820e10db09">trajectory_optimization::TrajectoryOptimizationNode::setSafetyConstraintActivation</a></div><div class="ttdeci">bool setSafetyConstraintActivation(bool use_configured_activation)</div><div class="ttdoc">Enables the configured object and boundary constraints or temporarily disables all of them.</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00395">utils.cpp:395</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a3b61346434e98fa015bedf600b63b485"><div class="ttname"><a href="#a3b61346434e98fa015bedf600b63b485">trajectory_optimization::TrajectoryOptimizationNode::latest_valid_trajectory_</a></div><div class="ttdeci">trajectory_planning_msgs::msg::Trajectory latest_valid_trajectory_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00409">trajectory_optimization_node.hpp:409</a></div></div>
@@ -1851,21 +1865,27 @@ template&lt;typename T &gt; </div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a67fbbecac43f98ce0e979f66916b306f"><div class="ttname"><a href="#a67fbbecac43f98ce0e979f66916b306f">trajectory_optimization::TrajectoryOptimizationNode::utraj_</a></div><div class="ttdeci">std::vector&lt; double &gt; utraj_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00448">trajectory_optimization_node.hpp:448</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a6aeb751f66eaafe959067942720653e0"><div class="ttname"><a href="#a6aeb751f66eaafe959067942720653e0">trajectory_optimization::TrajectoryOptimizationNode::nlp_solver_</a></div><div class="ttdeci">ocp_nlp_solver * nlp_solver_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00444">trajectory_optimization_node.hpp:444</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a6cadb78ac010b37b50e4c7ac9ea67e37"><div class="ttname"><a href="#a6cadb78ac010b37b50e4c7ac9ea67e37">trajectory_optimization::TrajectoryOptimizationNode::convertToTrajectoryMsg</a></div><div class="ttdeci">virtual void convertToTrajectoryMsg(trajectory_planning_msgs::msg::Trajectory &amp;trajectory)=0</div><div class="ttdoc">Maps the optimized state trajectory into the model-specific output message fields.</div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a6d26237722ed8d55dd2590f492294a49"><div class="ttname"><a href="#a6d26237722ed8d55dd2590f492294a49">trajectory_optimization::TrajectoryOptimizationNode::objectListCallback</a></div><div class="ttdeci">void objectListCallback(const perception_msgs::msg::ObjectList::ConstSharedPtr msg)</div><div class="ttdoc">Stores the current object list when object handling is enabled.</div><div class="ttdef"><b>Definition</b> <a href="callbacks_8cpp_source.html#l00012">callbacks.cpp:12</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a6dff0e6a6d3dfa057549bb13ac28e946"><div class="ttname"><a href="#a6dff0e6a6d3dfa057549bb13ac28e946">trajectory_optimization::TrajectoryOptimizationNode::nlp_config_</a></div><div class="ttdeci">ocp_nlp_config * nlp_config_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00440">trajectory_optimization_node.hpp:440</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a7859d1852890017b7f74969db2f501c5"><div class="ttname"><a href="#a7859d1852890017b7f74969db2f501c5">trajectory_optimization::TrajectoryOptimizationNode::egoDataCallback</a></div><div class="ttdeci">void egoDataCallback(const perception_msgs::msg::EgoData::ConstSharedPtr msg)</div><div class="ttdoc">Stores the latest ego state used by the optimizer.</div><div class="ttdef"><b>Definition</b> <a href="callbacks_8cpp_source.html#l00007">callbacks.cpp:7</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a816d61188165d047465614423e5afcef"><div class="ttname"><a href="#a816d61188165d047465614423e5afcef">trajectory_optimization::TrajectoryOptimizationNode::logging_cycle_</a></div><div class="ttdeci">uint64_t logging_cycle_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00449">trajectory_optimization_node.hpp:449</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a821d2b26f2423dabfa63a1452f239d89"><div class="ttname"><a href="#a821d2b26f2423dabfa63a1452f239d89">trajectory_optimization::TrajectoryOptimizationNode::trajectory2outputFrame</a></div><div class="ttdeci">bool trajectory2outputFrame(trajectory_planning_msgs::msg::Trajectory &amp;trajectory)</div><div class="ttdoc">Transforms the planned trajectory into the configured output frame (trajectory_frame_id_) if required...</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00073">utils.cpp:73</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a82324dc80839fbbf87b65feb183d0869"><div class="ttname"><a href="#a82324dc80839fbbf87b65feb183d0869">trajectory_optimization::TrajectoryOptimizationNode::solveAndValidate</a></div><div class="ttdeci">bool solveAndValidate(PerformanceMetrics &amp;metrics, bool &amp;finite_solution)</div><div class="ttdoc">Solves the OCP, reads its output and checks primal feasibility.</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00414">utils.cpp:414</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a84f15728110ca0753b6bf22172ce9f73"><div class="ttname"><a href="#a84f15728110ca0753b6bf22172ce9f73">trajectory_optimization::TrajectoryOptimizationNode::updateOcpInputs</a></div><div class="ttdeci">bool updateOcpInputs(const perception_msgs::msg::EgoData &amp;ego_data, const perception_msgs::msg::ObjectList &amp;object_list, const route_planning_msgs::msg::Route &amp;route, const trajectory_planning_msgs::msg::Trajectory &amp;reference_trajectory)</div><div class="ttdoc">Transforms external inputs into the optimizer frame and writes them into the OCP.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00597">trajectory_optimization_node.cpp:597</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a84f15728110ca0753b6bf22172ce9f73"><div class="ttname"><a href="#a84f15728110ca0753b6bf22172ce9f73">trajectory_optimization::TrajectoryOptimizationNode::updateOcpInputs</a></div><div class="ttdeci">bool updateOcpInputs(const perception_msgs::msg::EgoData &amp;ego_data, const perception_msgs::msg::ObjectList &amp;object_list, const route_planning_msgs::msg::Route &amp;route, const trajectory_planning_msgs::msg::Trajectory &amp;reference_trajectory)</div><div class="ttdoc">Transforms external inputs into the optimizer frame and writes them into the OCP.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00610">trajectory_optimization_node.cpp:610</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a84f425d9bb3d78f60b7bb1c2b66577a1"><div class="ttname"><a href="#a84f425d9bb3d78f60b7bb1c2b66577a1">trajectory_optimization::TrajectoryOptimizationNode::route_</a></div><div class="ttdeci">route_planning_msgs::msg::Route route_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00377">trajectory_optimization_node.hpp:377</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a88c4ed0bae64d1638e3fb58aa54a965f"><div class="ttname"><a href="#a88c4ed0bae64d1638e3fb58aa54a965f">trajectory_optimization::TrajectoryOptimizationNode::setSolverTimeout</a></div><div class="ttdeci">void setSolverTimeout(double timeout_ms)</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00390">utils.cpp:390</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a907647de845efbb30cdef5e9976b7145"><div class="ttname"><a href="#a907647de845efbb30cdef5e9976b7145">trajectory_optimization::TrajectoryOptimizationNode::route_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; route_planning_msgs::msg::Route &gt;::SharedPtr route_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00361">trajectory_optimization_node.hpp:361</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a91f42bd5452b5740cccbc3e2633835f3"><div class="ttname"><a href="#a91f42bd5452b5740cccbc3e2633835f3">trajectory_optimization::TrajectoryOptimizationNode::object_constraints_active_</a></div><div class="ttdeci">bool object_constraints_active_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00436">trajectory_optimization_node.hpp:436</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a9293600d315ad34e083ec954054c782c"><div class="ttname"><a href="#a9293600d315ad34e083ec954054c782c">trajectory_optimization::TrajectoryOptimizationNode::nlp_in_</a></div><div class="ttdeci">ocp_nlp_in * nlp_in_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00442">trajectory_optimization_node.hpp:442</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a963ba148a5db468435861bca03599fbc"><div class="ttname"><a href="#a963ba148a5db468435861bca03599fbc">trajectory_optimization::TrajectoryOptimizationNode::p_objects_shape_</a></div><div class="ttdeci">std::vector&lt; int64_t &gt; p_objects_shape_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00433">trajectory_optimization_node.hpp:433</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a9e00ac13157837954706382a1376da54"><div class="ttname"><a href="#a9e00ac13157837954706382a1376da54">trajectory_optimization::TrajectoryOptimizationNode::vizObjectBoxes</a></div><div class="ttdeci">void vizObjectBoxes(const std::vector&lt; double &gt; &amp;objects)</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00306">utils.cpp:306</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ab564c065e9aa420bc5d231df885a7d6c"><div class="ttname"><a href="#ab564c065e9aa420bc5d231df885a7d6c">trajectory_optimization::TrajectoryOptimizationNode::getBiLevelX0</a></div><div class="ttdeci">virtual std::vector&lt; double &gt; getBiLevelX0(const perception_msgs::msg::EgoData &amp;ego_data)=0</div><div class="ttdoc">Computes the initial optimizer state using bi-level stabilizaion based on the model-specific EgoData ...</div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ab5aee7af80f32a47684396ef14ccffa4"><div class="ttname"><a href="#ab5aee7af80f32a47684396ef14ccffa4">trajectory_optimization::TrajectoryOptimizationNode::ego_data_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; perception_msgs::msg::EgoData &gt;::SharedPtr ego_data_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00359">trajectory_optimization_node.hpp:359</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ac6b9124774753ee2a92103c85d66b6b3"><div class="ttname"><a href="#ac6b9124774753ee2a92103c85d66b6b3">trajectory_optimization::TrajectoryOptimizationNode::object_list_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; perception_msgs::msg::ObjectList &gt;::SharedPtr object_list_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00360">trajectory_optimization_node.hpp:360</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ad4b6fd6b1749442576fad10c445f1e3e"><div class="ttname"><a href="#ad4b6fd6b1749442576fad10c445f1e3e">trajectory_optimization::TrajectoryOptimizationNode::control_guess_stamp_</a></div><div class="ttdeci">rclcpp::Time control_guess_stamp_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00413">trajectory_optimization_node.hpp:413</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ae1bd5cd2a3cfb0a0e33730cb827c3d4b"><div class="ttname"><a href="#ae1bd5cd2a3cfb0a0e33730cb827c3d4b">trajectory_optimization::TrajectoryOptimizationNode::trajectory_pub_</a></div><div class="ttdeci">rclcpp::Publisher&lt; trajectory_planning_msgs::msg::Trajectory &gt;::SharedPtr trajectory_pub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00364">trajectory_optimization_node.hpp:364</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ae8fd939fceb8e93646e62f95ab04aa3f"><div class="ttname"><a href="#ae8fd939fceb8e93646e62f95ab04aa3f">trajectory_optimization::TrajectoryOptimizationNode::viz_object_boxes_</a></div><div class="ttdeci">std::vector&lt; double &gt; viz_object_boxes_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00416">trajectory_optimization_node.hpp:416</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aecceccde82b9cb7818c610f191142099"><div class="ttname"><a href="#aecceccde82b9cb7818c610f191142099">trajectory_optimization::TrajectoryOptimizationNode::reference_trajectory_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; trajectory_planning_msgs::msg::Trajectory &gt;::SharedPtr reference_trajectory_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00362">trajectory_optimization_node.hpp:362</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aeee87443815e3fadbce070c0bc9c3abd"><div class="ttname"><a href="#aeee87443815e3fadbce070c0bc9c3abd">trajectory_optimization::TrajectoryOptimizationNode::nlp_dims_</a></div><div class="ttdeci">ocp_nlp_dims * nlp_dims_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00441">trajectory_optimization_node.hpp:441</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_af2f1578d587708b268538af3ea770bfd"><div class="ttname"><a href="#af2f1578d587708b268538af3ea770bfd">trajectory_optimization::TrajectoryOptimizationNode::setInitialGuess</a></div><div class="ttdeci">bool setInitialGuess(const std::vector&lt; double &gt; &amp;x_init, const rclcpp::Time &amp;stamp)</div><div class="ttdoc">Builds and sets a dynamically consistent NLP initial guess from the current state and cached controls...</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00338">trajectory_optimization_node.cpp:338</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_af807a3da3799663fa5731d5bf70e4f49"><div class="ttname"><a href="#af807a3da3799663fa5731d5bf70e4f49">trajectory_optimization::TrajectoryOptimizationNode::resetSolver</a></div><div class="ttdeci">void resetSolver()</div><div class="ttdoc">Resets the optimizer memory while retaining the generated solver instance.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00329">trajectory_optimization_node.cpp:329</a></div></div>
@@ -2216,65 +2236,65 @@ template&lt;typename T &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="trajectory__optimization__node_8cpp_source.html#l00647">647</a> of file <a class="el" href="trajectory__optimization__node_8cpp_source.html">trajectory_optimization_node.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  649</span>                                                                                                  {</div>
-<div class="line"><span class="lineno">  650</span>  <span class="keyword">const</span> <span class="keyword">auto</span> start_time = std::chrono::steady_clock::now();</div>
-<div class="line"><span class="lineno">  651</span>  std::vector&lt;double&gt; global_params;</div>
-<div class="line"><span class="lineno">  652</span> </div>
-<div class="line"><span class="lineno">  653</span>  <span class="comment">// cost weights</span></div>
-<div class="line"><span class="lineno">  654</span>  <span class="keyword">const</span> <span class="keyword">auto</span> expected_cost_weights_size = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#ae67db13184b4d68427397b09366407ec">p_cost_weights_shape_</a>[0] * <a class="code hl_variable" href="#ae67db13184b4d68427397b09366407ec">p_cost_weights_shape_</a>[1]);</div>
-<div class="line"><span class="lineno">  655</span>  <span class="keywordflow">if</span> (cost_weights.size() != expected_cost_weights_size) {</div>
-<div class="line"><span class="lineno">  656</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Size of cost_weights (%zu) does not match expected size (%zu).&quot;</span>, cost_weights.size(),</div>
-<div class="line"><span class="lineno">  657</span>                 expected_cost_weights_size);</div>
-<div class="line"><span class="lineno">  658</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Size of cost_weights does not match expected size.&quot;</span>);</div>
-<div class="line"><span class="lineno">  659</span>  }</div>
-<div class="line"><span class="lineno">  660</span>  global_params.insert(global_params.end(), cost_weights.begin(), cost_weights.end());</div>
-<div class="line"><span class="lineno">  661</span> </div>
-<div class="line"><span class="lineno">  662</span>  <span class="comment">// other cost params</span></div>
-<div class="line"><span class="lineno">  663</span>  global_params.push_back(<a class="code hl_variable" href="#afd6644a6d9a78e663bfcf5c36026af7e">thw_</a>);</div>
-<div class="line"><span class="lineno">  664</span>  global_params.push_back(<a class="code hl_variable" href="#a5870efa7f04b6ab59a51396d23d4e0e2">d_min_object_long_</a>);</div>
-<div class="line"><span class="lineno">  665</span>  global_params.push_back(<a class="code hl_variable" href="#acf9627e497c6068da3d5f46a4995f284">d_min_object_lat_</a>);</div>
-<div class="line"><span class="lineno">  666</span>  global_params.push_back(<a class="code hl_variable" href="#aed9af99c67d40d4f675b0384043504e6">d_min_boundary_lat_</a>);</div>
-<div class="line"><span class="lineno">  667</span> </div>
-<div class="line"><span class="lineno">  668</span>  <span class="comment">// reference path (including boundaries)</span></div>
-<div class="line"><span class="lineno">  669</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> n_ref_states = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a2b8f060b27ce498be56843afe95491f3">p_ref_path_shape_</a>[0] * <a class="code hl_variable" href="#a2b8f060b27ce498be56843afe95491f3">p_ref_path_shape_</a>[1]);</div>
-<div class="line"><span class="lineno">  670</span>  std::vector&lt;std::pair&lt;double, double&gt;&gt; boundary_distances = <a class="code hl_function" href="#aa5117e44bd32455799a342336a1b13cf">normalBoundaryDistance</a>(reference_trajectory, route);</div>
-<div class="line"><span class="lineno">  671</span>  <span class="comment">// fill ref vector for ocp -&gt; psi, x, y, v, d_bound_left, d_bound_right</span></div>
-<div class="line"><span class="lineno">  672</span>  std::vector&lt;double&gt; ref;</div>
-<div class="line"><span class="lineno">  673</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; trajectory_planning_msgs::trajectory_access::getSamplePointSize(reference_trajectory); ++i) {</div>
-<div class="line"><span class="lineno">  674</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getTheta(reference_trajectory, i));</div>
-<div class="line"><span class="lineno">  675</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getX(reference_trajectory, i));</div>
-<div class="line"><span class="lineno">  676</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getY(reference_trajectory, i));</div>
-<div class="line"><span class="lineno">  677</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getV(reference_trajectory, i));</div>
-<div class="line"><span class="lineno">  678</span>    ref.push_back(boundary_distances[i].first);   <span class="comment">// left boundary distance</span></div>
-<div class="line"><span class="lineno">  679</span>    ref.push_back(boundary_distances[i].second);  <span class="comment">// right boundary distance</span></div>
-<div class="line"><span class="lineno">  680</span>  }</div>
-<div class="line"><span class="lineno">  681</span>  <span class="keywordflow">if</span> (ref.size() &gt;= n_ref_states) {</div>
-<div class="line"><span class="lineno">  682</span>    global_params.insert(global_params.end(), ref.begin(),</div>
-<div class="line"><span class="lineno">  683</span>                         ref.begin() + <span class="keyword">static_cast&lt;</span>std::vector&lt;double&gt;::difference_type<span class="keyword">&gt;</span>(n_ref_states));</div>
-<div class="line"><span class="lineno">  684</span>  } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  685</span>    <span class="comment">// Repeat the final valid state. Infinity padding can propagate NaNs through closest-point calculations.</span></div>
-<div class="line"><span class="lineno">  686</span>    global_params.insert(global_params.end(), ref.begin(), ref.end());</div>
-<div class="line"><span class="lineno">  687</span>    <span class="keyword">const</span> <span class="keywordtype">size_t</span> state_width = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a2b8f060b27ce498be56843afe95491f3">p_ref_path_shape_</a>[1]);</div>
-<div class="line"><span class="lineno">  688</span>    <span class="keywordflow">while</span> (global_params.size() &lt; expected_cost_weights_size + 4 + n_ref_states) {</div>
-<div class="line"><span class="lineno">  689</span>      global_params.insert(global_params.end(), ref.end() - <span class="keyword">static_cast&lt;</span>std::vector&lt;double&gt;::difference_type<span class="keyword">&gt;</span>(state_width),</div>
-<div class="line"><span class="lineno">  690</span>                           ref.end());</div>
-<div class="line"><span class="lineno">  691</span>    }</div>
-<div class="line"><span class="lineno">  692</span>  }</div>
-<div class="line"><span class="lineno">  693</span> </div>
-<div class="line"><span class="lineno">  694</span>  <span class="keywordflow">if</span> (global_params.size() != <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;np_global)) {</div>
-<div class="line"><span class="lineno">  695</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Size of global parameters (%zu) does not match expected size (%d).&quot;</span>, global_params.size(),</div>
-<div class="line"><span class="lineno">  696</span>                 <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;np_global);</div>
-<div class="line"><span class="lineno">  697</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Size of global parameters does not match expected size.&quot;</span>);</div>
-<div class="line"><span class="lineno">  698</span>  }</div>
-<div class="line"><span class="lineno">  699</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> status = <a class="code hl_function" href="namespacetrajectory__optimization.html#af193df9bc1895a70d70be8d4c2fcefce">trajectory_optimization::acados_set_p_global_and_precompute_dependencies</a>(</div>
-<div class="line"><span class="lineno">  700</span>      <a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, global_params.data(), <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(global_params.size()));</div>
-<div class="line"><span class="lineno">  701</span>  <span class="keywordflow">if</span> (status != ACADOS_SUCCESS) {</div>
-<div class="line"><span class="lineno">  702</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados global parameter update failed with status &quot;</span> + std::to_string(status));</div>
-<div class="line"><span class="lineno">  703</span>  }</div>
-<div class="line"><span class="lineno">  704</span>  <span class="keyword">const</span> <span class="keyword">auto</span> elapsed_ms = std::chrono::duration&lt;double, std::milli&gt;(std::chrono::steady_clock::now() - start_time).count();</div>
-<div class="line"><span class="lineno">  705</span>  RCLCPP_DEBUG(this-&gt;get_logger(), <span class="stringliteral">&quot;setOcpGlobalParameters duration: %.3f ms&quot;</span>, elapsed_ms);</div>
-<div class="line"><span class="lineno">  706</span>}</div>
+<p class="definition">Definition at line <a class="el" href="trajectory__optimization__node_8cpp_source.html#l00660">660</a> of file <a class="el" href="trajectory__optimization__node_8cpp_source.html">trajectory_optimization_node.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  662</span>                                                                                                  {</div>
+<div class="line"><span class="lineno">  663</span>  <span class="keyword">const</span> <span class="keyword">auto</span> start_time = std::chrono::steady_clock::now();</div>
+<div class="line"><span class="lineno">  664</span>  std::vector&lt;double&gt; global_params;</div>
+<div class="line"><span class="lineno">  665</span> </div>
+<div class="line"><span class="lineno">  666</span>  <span class="comment">// cost weights</span></div>
+<div class="line"><span class="lineno">  667</span>  <span class="keyword">const</span> <span class="keyword">auto</span> expected_cost_weights_size = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#ae67db13184b4d68427397b09366407ec">p_cost_weights_shape_</a>[0] * <a class="code hl_variable" href="#ae67db13184b4d68427397b09366407ec">p_cost_weights_shape_</a>[1]);</div>
+<div class="line"><span class="lineno">  668</span>  <span class="keywordflow">if</span> (cost_weights.size() != expected_cost_weights_size) {</div>
+<div class="line"><span class="lineno">  669</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Size of cost_weights (%zu) does not match expected size (%zu).&quot;</span>, cost_weights.size(),</div>
+<div class="line"><span class="lineno">  670</span>                 expected_cost_weights_size);</div>
+<div class="line"><span class="lineno">  671</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Size of cost_weights does not match expected size.&quot;</span>);</div>
+<div class="line"><span class="lineno">  672</span>  }</div>
+<div class="line"><span class="lineno">  673</span>  global_params.insert(global_params.end(), cost_weights.begin(), cost_weights.end());</div>
+<div class="line"><span class="lineno">  674</span> </div>
+<div class="line"><span class="lineno">  675</span>  <span class="comment">// other cost params</span></div>
+<div class="line"><span class="lineno">  676</span>  global_params.push_back(<a class="code hl_variable" href="#afd6644a6d9a78e663bfcf5c36026af7e">thw_</a>);</div>
+<div class="line"><span class="lineno">  677</span>  global_params.push_back(<a class="code hl_variable" href="#a5870efa7f04b6ab59a51396d23d4e0e2">d_min_object_long_</a>);</div>
+<div class="line"><span class="lineno">  678</span>  global_params.push_back(<a class="code hl_variable" href="#acf9627e497c6068da3d5f46a4995f284">d_min_object_lat_</a>);</div>
+<div class="line"><span class="lineno">  679</span>  global_params.push_back(<a class="code hl_variable" href="#aed9af99c67d40d4f675b0384043504e6">d_min_boundary_lat_</a>);</div>
+<div class="line"><span class="lineno">  680</span> </div>
+<div class="line"><span class="lineno">  681</span>  <span class="comment">// reference path (including boundaries)</span></div>
+<div class="line"><span class="lineno">  682</span>  <span class="keyword">const</span> <span class="keywordtype">size_t</span> n_ref_states = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a2b8f060b27ce498be56843afe95491f3">p_ref_path_shape_</a>[0] * <a class="code hl_variable" href="#a2b8f060b27ce498be56843afe95491f3">p_ref_path_shape_</a>[1]);</div>
+<div class="line"><span class="lineno">  683</span>  std::vector&lt;std::pair&lt;double, double&gt;&gt; boundary_distances = <a class="code hl_function" href="#aa5117e44bd32455799a342336a1b13cf">normalBoundaryDistance</a>(reference_trajectory, route);</div>
+<div class="line"><span class="lineno">  684</span>  <span class="comment">// fill ref vector for ocp -&gt; psi, x, y, v, d_bound_left, d_bound_right</span></div>
+<div class="line"><span class="lineno">  685</span>  std::vector&lt;double&gt; ref;</div>
+<div class="line"><span class="lineno">  686</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt; trajectory_planning_msgs::trajectory_access::getSamplePointSize(reference_trajectory); ++i) {</div>
+<div class="line"><span class="lineno">  687</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getTheta(reference_trajectory, i));</div>
+<div class="line"><span class="lineno">  688</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getX(reference_trajectory, i));</div>
+<div class="line"><span class="lineno">  689</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getY(reference_trajectory, i));</div>
+<div class="line"><span class="lineno">  690</span>    ref.push_back(trajectory_planning_msgs::trajectory_access::getV(reference_trajectory, i));</div>
+<div class="line"><span class="lineno">  691</span>    ref.push_back(boundary_distances[i].first);   <span class="comment">// left boundary distance</span></div>
+<div class="line"><span class="lineno">  692</span>    ref.push_back(boundary_distances[i].second);  <span class="comment">// right boundary distance</span></div>
+<div class="line"><span class="lineno">  693</span>  }</div>
+<div class="line"><span class="lineno">  694</span>  <span class="keywordflow">if</span> (ref.size() &gt;= n_ref_states) {</div>
+<div class="line"><span class="lineno">  695</span>    global_params.insert(global_params.end(), ref.begin(),</div>
+<div class="line"><span class="lineno">  696</span>                         ref.begin() + <span class="keyword">static_cast&lt;</span>std::vector&lt;double&gt;::difference_type<span class="keyword">&gt;</span>(n_ref_states));</div>
+<div class="line"><span class="lineno">  697</span>  } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  698</span>    <span class="comment">// Repeat the final valid state. Infinity padding can propagate NaNs through closest-point calculations.</span></div>
+<div class="line"><span class="lineno">  699</span>    global_params.insert(global_params.end(), ref.begin(), ref.end());</div>
+<div class="line"><span class="lineno">  700</span>    <span class="keyword">const</span> <span class="keywordtype">size_t</span> state_width = <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a2b8f060b27ce498be56843afe95491f3">p_ref_path_shape_</a>[1]);</div>
+<div class="line"><span class="lineno">  701</span>    <span class="keywordflow">while</span> (global_params.size() &lt; expected_cost_weights_size + 4 + n_ref_states) {</div>
+<div class="line"><span class="lineno">  702</span>      global_params.insert(global_params.end(), ref.end() - <span class="keyword">static_cast&lt;</span>std::vector&lt;double&gt;::difference_type<span class="keyword">&gt;</span>(state_width),</div>
+<div class="line"><span class="lineno">  703</span>                           ref.end());</div>
+<div class="line"><span class="lineno">  704</span>    }</div>
+<div class="line"><span class="lineno">  705</span>  }</div>
+<div class="line"><span class="lineno">  706</span> </div>
+<div class="line"><span class="lineno">  707</span>  <span class="keywordflow">if</span> (global_params.size() != <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;np_global)) {</div>
+<div class="line"><span class="lineno">  708</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Size of global parameters (%zu) does not match expected size (%d).&quot;</span>, global_params.size(),</div>
+<div class="line"><span class="lineno">  709</span>                 <a class="code hl_variable" href="#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;np_global);</div>
+<div class="line"><span class="lineno">  710</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Size of global parameters does not match expected size.&quot;</span>);</div>
+<div class="line"><span class="lineno">  711</span>  }</div>
+<div class="line"><span class="lineno">  712</span>  <span class="keyword">const</span> <span class="keywordtype">int</span> status = <a class="code hl_function" href="namespacetrajectory__optimization.html#af193df9bc1895a70d70be8d4c2fcefce">trajectory_optimization::acados_set_p_global_and_precompute_dependencies</a>(</div>
+<div class="line"><span class="lineno">  713</span>      <a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, global_params.data(), <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(global_params.size()));</div>
+<div class="line"><span class="lineno">  714</span>  <span class="keywordflow">if</span> (status != ACADOS_SUCCESS) {</div>
+<div class="line"><span class="lineno">  715</span>    <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados global parameter update failed with status &quot;</span> + std::to_string(status));</div>
+<div class="line"><span class="lineno">  716</span>  }</div>
+<div class="line"><span class="lineno">  717</span>  <span class="keyword">const</span> <span class="keyword">auto</span> elapsed_ms = std::chrono::duration&lt;double, std::milli&gt;(std::chrono::steady_clock::now() - start_time).count();</div>
+<div class="line"><span class="lineno">  718</span>  RCLCPP_DEBUG(this-&gt;get_logger(), <span class="stringliteral">&quot;setOcpGlobalParameters duration: %.3f ms&quot;</span>, elapsed_ms);</div>
+<div class="line"><span class="lineno">  719</span>}</div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a2b8f060b27ce498be56843afe95491f3"><div class="ttname"><a href="#a2b8f060b27ce498be56843afe95491f3">trajectory_optimization::TrajectoryOptimizationNode::p_ref_path_shape_</a></div><div class="ttdeci">std::vector&lt; int64_t &gt; p_ref_path_shape_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00430">trajectory_optimization_node.hpp:430</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aa5117e44bd32455799a342336a1b13cf"><div class="ttname"><a href="#aa5117e44bd32455799a342336a1b13cf">trajectory_optimization::TrajectoryOptimizationNode::normalBoundaryDistance</a></div><div class="ttdeci">std::vector&lt; std::pair&lt; double, double &gt; &gt; normalBoundaryDistance(const trajectory_planning_msgs::msg::Trajectory &amp;reference_trajectory, const route_planning_msgs::msg::Route &amp;route)</div><div class="ttdoc">Computes minimum normal distances from the reference path to the active route boundaries.</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00112">utils.cpp:112</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ae67db13184b4d68427397b09366407ec"><div class="ttname"><a href="#ae67db13184b4d68427397b09366407ec">trajectory_optimization::TrajectoryOptimizationNode::p_cost_weights_shape_</a></div><div class="ttdeci">std::vector&lt; int64_t &gt; p_cost_weights_shape_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00429">trajectory_optimization_node.hpp:429</a></div></div>
@@ -2318,137 +2338,137 @@ template&lt;typename T &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="trajectory__optimization__node_8cpp_source.html#l00708">708</a> of file <a class="el" href="trajectory__optimization__node_8cpp_source.html">trajectory_optimization_node.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  709</span>                                                                                                   {</div>
-<div class="line"><span class="lineno">  710</span>  <span class="keyword">const</span> <span class="keyword">auto</span> start_time = std::chrono::steady_clock::now();</div>
-<div class="line"><span class="lineno">  711</span> </div>
-<div class="line"><span class="lineno">  712</span>  <span class="comment">// prepare object predictions</span></div>
-<div class="line"><span class="lineno">  713</span>  <span class="keyword">struct </span>PredictionData {</div>
-<div class="line"><span class="lineno">  714</span>    std::vector&lt;double&gt; time;</div>
-<div class="line"><span class="lineno">  715</span>    std::vector&lt;double&gt; x;</div>
-<div class="line"><span class="lineno">  716</span>    std::vector&lt;double&gt; y;</div>
-<div class="line"><span class="lineno">  717</span>    std::vector&lt;double&gt; yaw;</div>
-<div class="line"><span class="lineno">  718</span>  };</div>
-<div class="line"><span class="lineno">  719</span> </div>
-<div class="line"><span class="lineno">  720</span>  std::vector&lt;std::vector&lt;PredictionData&gt;&gt; object_predictions(object_list.objects.size());</div>
-<div class="line"><span class="lineno">  721</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> object_stamp = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(rclcpp::Time(object_list.header.stamp).nanoseconds()) / 1e9;</div>
-<div class="line"><span class="lineno">  722</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a629f40e4dda68771e9acd7e7947f7393">consider_objects_</a> == <a class="code hl_enumvalue" href="#a27264361a53bd5ea951f025a75a66cb0afc5845f091363eef7686f913cf48df3b">CONSIDER_OBJECTS::PREDICTED_OBJECTS</a>) {</div>
-<div class="line"><span class="lineno">  723</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> object_index = 0; object_index &lt; object_list.objects.size(); ++object_index) {</div>
-<div class="line"><span class="lineno">  724</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <span class="keywordtype">object</span> = object_list.objects[object_index];</div>
-<div class="line"><span class="lineno">  725</span>      <span class="keyword">auto</span> append_prediction = [&amp;](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; prediction) {</div>
-<div class="line"><span class="lineno">  726</span>        PredictionData prediction_data{{object_stamp},</div>
-<div class="line"><span class="lineno">  727</span>                                       {perception_msgs::object_access::getX(<span class="keywordtype">object</span>)},</div>
-<div class="line"><span class="lineno">  728</span>                                       {perception_msgs::object_access::getY(<span class="keywordtype">object</span>)},</div>
-<div class="line"><span class="lineno">  729</span>                                       {perception_msgs::object_access::getYaw(<span class="keywordtype">object</span>)}};</div>
-<div class="line"><span class="lineno">  730</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; state : prediction.states) {</div>
-<div class="line"><span class="lineno">  731</span>          prediction_data.time.push_back(<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(rclcpp::Time(state.header.stamp).nanoseconds()) / 1e9);</div>
-<div class="line"><span class="lineno">  732</span>          prediction_data.x.push_back(perception_msgs::object_access::getX(state));</div>
-<div class="line"><span class="lineno">  733</span>          prediction_data.y.push_back(perception_msgs::object_access::getY(state));</div>
-<div class="line"><span class="lineno">  734</span>          prediction_data.yaw.push_back(perception_msgs::object_access::getYaw(state));</div>
-<div class="line"><span class="lineno">  735</span>        }</div>
-<div class="line"><span class="lineno">  736</span>        object_predictions[object_index].push_back(std::move(prediction_data));</div>
-<div class="line"><span class="lineno">  737</span>      };</div>
-<div class="line"><span class="lineno">  738</span> </div>
-<div class="line"><span class="lineno">  739</span>      <span class="comment">// keep all predictions above the configured probability threshold</span></div>
-<div class="line"><span class="lineno">  740</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; prediction : <span class="keywordtype">object</span>.state_predictions) {</div>
-<div class="line"><span class="lineno">  741</span>        <span class="keywordflow">if</span> (prediction.probability &gt; <a class="code hl_variable" href="#a5db1f1c42ef0748bce2ab59e79605ebd">min_prediction_probability_</a>) append_prediction(prediction);</div>
-<div class="line"><span class="lineno">  742</span>      }</div>
-<div class="line"><span class="lineno">  743</span> </div>
-<div class="line"><span class="lineno">  744</span>      <span class="comment">// fall back to the first prediction if none satisfies the threshold</span></div>
-<div class="line"><span class="lineno">  745</span>      <span class="keywordflow">if</span> (object_predictions[object_index].empty() &amp;&amp; !<span class="keywordtype">object</span>.state_predictions.empty()) {</div>
-<div class="line"><span class="lineno">  746</span>        append_prediction(<span class="keywordtype">object</span>.state_predictions[0]);</div>
-<div class="line"><span class="lineno">  747</span>      }</div>
-<div class="line"><span class="lineno">  748</span>    }</div>
-<div class="line"><span class="lineno">  749</span>  }</div>
-<div class="line"><span class="lineno">  750</span> </div>
-<div class="line"><span class="lineno">  751</span>  <a class="code hl_variable" href="#a91f42bd5452b5740cccbc3e2633835f3">object_constraints_active_</a> = <a class="code hl_variable" href="#a629f40e4dda68771e9acd7e7947f7393">consider_objects_</a> != <a class="code hl_enumvalue" href="#a27264361a53bd5ea951f025a75a66cb0a8a39886a4afe9e88f0dcd38dd0ba27c3">CONSIDER_OBJECTS::NO_OBJECTS</a> &amp;&amp; !object_list.objects.empty();</div>
-<div class="line"><span class="lineno">  752</span>  <span class="keyword">constexpr</span> <span class="keywordtype">double</span> MIN_HALF_EXTENT = 0.05;</div>
-<div class="line"><span class="lineno">  753</span> </div>
-<div class="line"><span class="lineno">  754</span>  <span class="comment">// loop over shooting intervals</span></div>
-<div class="line"><span class="lineno">  755</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dt = <a class="code hl_variable" href="#a1d3e04fc8a4bddc9736bec197cd2deaa">optimization_horizon_</a> / <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>;</div>
-<div class="line"><span class="lineno">  756</span>  <span class="keywordtype">double</span> floating_dynamic_weight = 1.0;</div>
-<div class="line"><span class="lineno">  757</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> stage = 0; stage &lt;= <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++stage) {</div>
-<div class="line"><span class="lineno">  758</span>    <span class="comment">// dynamic weight</span></div>
-<div class="line"><span class="lineno">  759</span>    <span class="keywordtype">int</span> idx = 0;</div>
-<div class="line"><span class="lineno">  760</span>    <span class="keywordtype">int</span> parameter_count = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a74b04ae02735cdb18cd3c7ef98a5cd17">p_dynamic_weight_shape_</a>[0] * <a class="code hl_variable" href="#a74b04ae02735cdb18cd3c7ef98a5cd17">p_dynamic_weight_shape_</a>[1]);</div>
-<div class="line"><span class="lineno">  761</span>    std::vector&lt;int&gt; dynamic_weight_indices{idx};</div>
-<div class="line"><span class="lineno">  762</span>    <span class="keywordtype">int</span> status = <a class="code hl_function" href="namespacetrajectory__optimization.html#a8f2104a50b407d23c0fe9b31d1c1cb6b">trajectory_optimization::acados_update_params_sparse</a>(<a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, stage, dynamic_weight_indices.data(),</div>
-<div class="line"><span class="lineno">  763</span>                                                                      &amp;floating_dynamic_weight, parameter_count);</div>
-<div class="line"><span class="lineno">  764</span>    <span class="keywordflow">if</span> (status != ACADOS_SUCCESS) {</div>
-<div class="line"><span class="lineno">  765</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados dynamic-weight update failed with status &quot;</span> + std::to_string(status));</div>
-<div class="line"><span class="lineno">  766</span>    }</div>
-<div class="line"><span class="lineno">  767</span>    floating_dynamic_weight *= <a class="code hl_variable" href="#aa4a353b66c422bb468be9ae76f5c4373">dynamic_weight_</a>;</div>
-<div class="line"><span class="lineno">  768</span> </div>
-<div class="line"><span class="lineno">  769</span>    <span class="comment">// constraint activation</span></div>
-<div class="line"><span class="lineno">  770</span>    idx += parameter_count;</div>
-<div class="line"><span class="lineno">  771</span>    parameter_count = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aa62c34535da64cdb8d41ff3406689790">p_constraint_activation_shape_</a>[0] * <a class="code hl_variable" href="#aa62c34535da64cdb8d41ff3406689790">p_constraint_activation_shape_</a>[1]);</div>
-<div class="line"><span class="lineno">  772</span>    std::array&lt;int, 2&gt; constraint_activation_indices{idx, idx + 1};</div>
-<div class="line"><span class="lineno">  773</span>    std::array&lt;double, 2&gt; constraint_activation{<a class="code hl_variable" href="#a91f42bd5452b5740cccbc3e2633835f3">object_constraints_active_</a> ? 1.0 : 0.0,</div>
-<div class="line"><span class="lineno">  774</span>                                                <a class="code hl_variable" href="#a43be8fdd4d8c05e9db8d02d4833e3579">consider_boundaries_</a> != <a class="code hl_enumvalue" href="#ab9e7fb45492cd6aea421f66528fefaf6a44c0a5aaad47a05b93c92fbccb076a50">CONSIDER_BOUNDARIES::NO_BOUNDS</a> ? 1.0 : 0.0};</div>
-<div class="line"><span class="lineno">  775</span>    status = <a class="code hl_function" href="namespacetrajectory__optimization.html#a8f2104a50b407d23c0fe9b31d1c1cb6b">trajectory_optimization::acados_update_params_sparse</a>(<a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, stage, constraint_activation_indices.data(),</div>
-<div class="line"><span class="lineno">  776</span>                                                                  constraint_activation.data(), parameter_count);</div>
+<p class="definition">Definition at line <a class="el" href="trajectory__optimization__node_8cpp_source.html#l00721">721</a> of file <a class="el" href="trajectory__optimization__node_8cpp_source.html">trajectory_optimization_node.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  722</span>                                                                                                   {</div>
+<div class="line"><span class="lineno">  723</span>  <span class="keyword">const</span> <span class="keyword">auto</span> start_time = std::chrono::steady_clock::now();</div>
+<div class="line"><span class="lineno">  724</span> </div>
+<div class="line"><span class="lineno">  725</span>  <span class="comment">// prepare object predictions</span></div>
+<div class="line"><span class="lineno">  726</span>  <span class="keyword">struct </span>PredictionData {</div>
+<div class="line"><span class="lineno">  727</span>    std::vector&lt;double&gt; time;</div>
+<div class="line"><span class="lineno">  728</span>    std::vector&lt;double&gt; x;</div>
+<div class="line"><span class="lineno">  729</span>    std::vector&lt;double&gt; y;</div>
+<div class="line"><span class="lineno">  730</span>    std::vector&lt;double&gt; yaw;</div>
+<div class="line"><span class="lineno">  731</span>  };</div>
+<div class="line"><span class="lineno">  732</span> </div>
+<div class="line"><span class="lineno">  733</span>  std::vector&lt;std::vector&lt;PredictionData&gt;&gt; object_predictions(object_list.objects.size());</div>
+<div class="line"><span class="lineno">  734</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> object_stamp = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(rclcpp::Time(object_list.header.stamp).nanoseconds()) / 1e9;</div>
+<div class="line"><span class="lineno">  735</span>  <span class="keywordflow">if</span> (<a class="code hl_variable" href="#a629f40e4dda68771e9acd7e7947f7393">consider_objects_</a> == <a class="code hl_enumvalue" href="#a27264361a53bd5ea951f025a75a66cb0afc5845f091363eef7686f913cf48df3b">CONSIDER_OBJECTS::PREDICTED_OBJECTS</a>) {</div>
+<div class="line"><span class="lineno">  736</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> object_index = 0; object_index &lt; object_list.objects.size(); ++object_index) {</div>
+<div class="line"><span class="lineno">  737</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <span class="keywordtype">object</span> = object_list.objects[object_index];</div>
+<div class="line"><span class="lineno">  738</span>      <span class="keyword">auto</span> append_prediction = [&amp;](<span class="keyword">const</span> <span class="keyword">auto</span>&amp; prediction) {</div>
+<div class="line"><span class="lineno">  739</span>        PredictionData prediction_data{{object_stamp},</div>
+<div class="line"><span class="lineno">  740</span>                                       {perception_msgs::object_access::getX(<span class="keywordtype">object</span>)},</div>
+<div class="line"><span class="lineno">  741</span>                                       {perception_msgs::object_access::getY(<span class="keywordtype">object</span>)},</div>
+<div class="line"><span class="lineno">  742</span>                                       {perception_msgs::object_access::getYaw(<span class="keywordtype">object</span>)}};</div>
+<div class="line"><span class="lineno">  743</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; state : prediction.states) {</div>
+<div class="line"><span class="lineno">  744</span>          prediction_data.time.push_back(<span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(rclcpp::Time(state.header.stamp).nanoseconds()) / 1e9);</div>
+<div class="line"><span class="lineno">  745</span>          prediction_data.x.push_back(perception_msgs::object_access::getX(state));</div>
+<div class="line"><span class="lineno">  746</span>          prediction_data.y.push_back(perception_msgs::object_access::getY(state));</div>
+<div class="line"><span class="lineno">  747</span>          prediction_data.yaw.push_back(perception_msgs::object_access::getYaw(state));</div>
+<div class="line"><span class="lineno">  748</span>        }</div>
+<div class="line"><span class="lineno">  749</span>        object_predictions[object_index].push_back(std::move(prediction_data));</div>
+<div class="line"><span class="lineno">  750</span>      };</div>
+<div class="line"><span class="lineno">  751</span> </div>
+<div class="line"><span class="lineno">  752</span>      <span class="comment">// keep all predictions above the configured probability threshold</span></div>
+<div class="line"><span class="lineno">  753</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; prediction : <span class="keywordtype">object</span>.state_predictions) {</div>
+<div class="line"><span class="lineno">  754</span>        <span class="keywordflow">if</span> (prediction.probability &gt; <a class="code hl_variable" href="#a5db1f1c42ef0748bce2ab59e79605ebd">min_prediction_probability_</a>) append_prediction(prediction);</div>
+<div class="line"><span class="lineno">  755</span>      }</div>
+<div class="line"><span class="lineno">  756</span> </div>
+<div class="line"><span class="lineno">  757</span>      <span class="comment">// fall back to the first prediction if none satisfies the threshold</span></div>
+<div class="line"><span class="lineno">  758</span>      <span class="keywordflow">if</span> (object_predictions[object_index].empty() &amp;&amp; !<span class="keywordtype">object</span>.state_predictions.empty()) {</div>
+<div class="line"><span class="lineno">  759</span>        append_prediction(<span class="keywordtype">object</span>.state_predictions[0]);</div>
+<div class="line"><span class="lineno">  760</span>      }</div>
+<div class="line"><span class="lineno">  761</span>    }</div>
+<div class="line"><span class="lineno">  762</span>  }</div>
+<div class="line"><span class="lineno">  763</span> </div>
+<div class="line"><span class="lineno">  764</span>  <a class="code hl_variable" href="#a91f42bd5452b5740cccbc3e2633835f3">object_constraints_active_</a> = <a class="code hl_variable" href="#a629f40e4dda68771e9acd7e7947f7393">consider_objects_</a> != <a class="code hl_enumvalue" href="#a27264361a53bd5ea951f025a75a66cb0a8a39886a4afe9e88f0dcd38dd0ba27c3">CONSIDER_OBJECTS::NO_OBJECTS</a> &amp;&amp; !object_list.objects.empty();</div>
+<div class="line"><span class="lineno">  765</span>  <span class="keyword">constexpr</span> <span class="keywordtype">double</span> MIN_HALF_EXTENT = 0.05;</div>
+<div class="line"><span class="lineno">  766</span> </div>
+<div class="line"><span class="lineno">  767</span>  <span class="comment">// loop over shooting intervals</span></div>
+<div class="line"><span class="lineno">  768</span>  <span class="keyword">const</span> <span class="keywordtype">double</span> dt = <a class="code hl_variable" href="#a1d3e04fc8a4bddc9736bec197cd2deaa">optimization_horizon_</a> / <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>;</div>
+<div class="line"><span class="lineno">  769</span>  <span class="keywordtype">double</span> floating_dynamic_weight = 1.0;</div>
+<div class="line"><span class="lineno">  770</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> stage = 0; stage &lt;= <a class="code hl_variable" href="#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++stage) {</div>
+<div class="line"><span class="lineno">  771</span>    <span class="comment">// dynamic weight</span></div>
+<div class="line"><span class="lineno">  772</span>    <span class="keywordtype">int</span> idx = 0;</div>
+<div class="line"><span class="lineno">  773</span>    <span class="keywordtype">int</span> parameter_count = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a74b04ae02735cdb18cd3c7ef98a5cd17">p_dynamic_weight_shape_</a>[0] * <a class="code hl_variable" href="#a74b04ae02735cdb18cd3c7ef98a5cd17">p_dynamic_weight_shape_</a>[1]);</div>
+<div class="line"><span class="lineno">  774</span>    std::vector&lt;int&gt; dynamic_weight_indices{idx};</div>
+<div class="line"><span class="lineno">  775</span>    <span class="keywordtype">int</span> status = <a class="code hl_function" href="namespacetrajectory__optimization.html#a8f2104a50b407d23c0fe9b31d1c1cb6b">trajectory_optimization::acados_update_params_sparse</a>(<a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, stage, dynamic_weight_indices.data(),</div>
+<div class="line"><span class="lineno">  776</span>                                                                      &amp;floating_dynamic_weight, parameter_count);</div>
 <div class="line"><span class="lineno">  777</span>    <span class="keywordflow">if</span> (status != ACADOS_SUCCESS) {</div>
-<div class="line"><span class="lineno">  778</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados constraint-activation update failed with status &quot;</span> + std::to_string(status));</div>
+<div class="line"><span class="lineno">  778</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados dynamic-weight update failed with status &quot;</span> + std::to_string(status));</div>
 <div class="line"><span class="lineno">  779</span>    }</div>
-<div class="line"><span class="lineno">  780</span> </div>
-<div class="line"><span class="lineno">  781</span>    <span class="comment">// objects</span></div>
-<div class="line"><span class="lineno">  782</span>    idx += parameter_count;</div>
-<div class="line"><span class="lineno">  783</span>    parameter_count = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[0] * <a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[1]);</div>
-<div class="line"><span class="lineno">  784</span>    std::vector&lt;double&gt; object_boxes;</div>
-<div class="line"><span class="lineno">  785</span>    object_boxes.reserve(parameter_count);</div>
-<div class="line"><span class="lineno">  786</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> object_index = 0; object_index &lt; object_list.objects.size(); ++object_index) {</div>
-<div class="line"><span class="lineno">  787</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <span class="keywordtype">object</span> = object_list.objects[object_index];</div>
-<div class="line"><span class="lineno">  788</span>      std::vector&lt;std::array&lt;double, 3&gt;&gt; target_states;</div>
-<div class="line"><span class="lineno">  789</span>      <span class="keywordflow">if</span> (!object_predictions[object_index].empty()) {</div>
-<div class="line"><span class="lineno">  790</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; prediction : object_predictions[object_index]) {</div>
-<div class="line"><span class="lineno">  791</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> desired_time = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(rclcpp::Time(ego_data.header.stamp).nanoseconds()) / 1e9 + dt * stage;</div>
-<div class="line"><span class="lineno">  792</span>          std::array&lt;double, 3&gt; state{};</div>
-<div class="line"><span class="lineno">  793</span>          <a class="code hl_function" href="#a7078ca86fddd680e64efd67a1a594f4a">linearInterpolation</a>(prediction.time, prediction.x, desired_time, state[0]);</div>
-<div class="line"><span class="lineno">  794</span>          <a class="code hl_function" href="#a7078ca86fddd680e64efd67a1a594f4a">linearInterpolation</a>(prediction.time, prediction.y, desired_time, state[1]);</div>
-<div class="line"><span class="lineno">  795</span>          <a class="code hl_function" href="#a7078ca86fddd680e64efd67a1a594f4a">linearInterpolation</a>(prediction.time, prediction.yaw, desired_time, state[2], <span class="keyword">true</span>);</div>
-<div class="line"><span class="lineno">  796</span>          target_states.push_back(state);</div>
-<div class="line"><span class="lineno">  797</span>        }</div>
-<div class="line"><span class="lineno">  798</span>      } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  799</span>        <span class="comment">// treat objects without a selected prediction as static</span></div>
-<div class="line"><span class="lineno">  800</span>        target_states.push_back({perception_msgs::object_access::getX(<span class="keywordtype">object</span>), perception_msgs::object_access::getY(<span class="keywordtype">object</span>),</div>
-<div class="line"><span class="lineno">  801</span>                                 perception_msgs::object_access::getYaw(<span class="keywordtype">object</span>)});</div>
-<div class="line"><span class="lineno">  802</span>      }</div>
-<div class="line"><span class="lineno">  803</span> </div>
-<div class="line"><span class="lineno">  804</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> offset_long = <span class="keywordtype">object</span>.state.reference_point.translation_to_geometric_center.x;</div>
-<div class="line"><span class="lineno">  805</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> offset_lat = <span class="keywordtype">object</span>.state.reference_point.translation_to_geometric_center.y;</div>
-<div class="line"><span class="lineno">  806</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> half_length = std::max(MIN_HALF_EXTENT, 0.5 * perception_msgs::object_access::getLength(<span class="keywordtype">object</span>));</div>
-<div class="line"><span class="lineno">  807</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> half_width = std::max(MIN_HALF_EXTENT, 0.5 * perception_msgs::object_access::getWidth(<span class="keywordtype">object</span>));</div>
-<div class="line"><span class="lineno">  808</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; state : target_states) {</div>
-<div class="line"><span class="lineno">  809</span>        <span class="comment">// ensure that the object position represents its geometric center</span></div>
-<div class="line"><span class="lineno">  810</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> cos_yaw = std::cos(state[2]);</div>
-<div class="line"><span class="lineno">  811</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> sin_yaw = std::sin(state[2]);</div>
-<div class="line"><span class="lineno">  812</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> center_x = state[0] + offset_long * cos_yaw - offset_lat * sin_yaw;</div>
-<div class="line"><span class="lineno">  813</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> center_y = state[1] + offset_long * sin_yaw + offset_lat * cos_yaw;</div>
-<div class="line"><span class="lineno">  814</span>        object_boxes.insert(object_boxes.end(), {center_x, center_y, state[2], half_length, half_width, 1.0});</div>
-<div class="line"><span class="lineno">  815</span>        <span class="keywordflow">if</span> (object_boxes.size() &gt;= <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(parameter_count)) {</div>
-<div class="line"><span class="lineno">  816</span>          object_boxes.resize(parameter_count);</div>
-<div class="line"><span class="lineno">  817</span>          <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  818</span>        }</div>
-<div class="line"><span class="lineno">  819</span>      }</div>
-<div class="line"><span class="lineno">  820</span>      <span class="keywordflow">if</span> (object_boxes.size() &gt;= <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(parameter_count)) <span class="keywordflow">break</span>;</div>
-<div class="line"><span class="lineno">  821</span>    }</div>
-<div class="line"><span class="lineno">  822</span>    <span class="comment">// fill remaining object slots with inactive boxes</span></div>
-<div class="line"><span class="lineno">  823</span>    <span class="keywordflow">while</span> (object_boxes.size() &lt; <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(parameter_count)) {</div>
-<div class="line"><span class="lineno">  824</span>      object_boxes.insert(object_boxes.end(), {0.0, 0.0, 0.0, MIN_HALF_EXTENT, MIN_HALF_EXTENT, 0.0});</div>
-<div class="line"><span class="lineno">  825</span>    }</div>
-<div class="line"><span class="lineno">  826</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abe7351f9f61300991a044ab68da9d0c9">debug_viz_</a>) <a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>.insert(<a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>.end(), object_boxes.begin(), object_boxes.end());</div>
-<div class="line"><span class="lineno">  827</span> </div>
-<div class="line"><span class="lineno">  828</span>    std::vector&lt;int&gt; object_indices(parameter_count);</div>
-<div class="line"><span class="lineno">  829</span>    std::iota(object_indices.begin(), object_indices.end(), idx);</div>
-<div class="line"><span class="lineno">  830</span>    status = <a class="code hl_function" href="namespacetrajectory__optimization.html#a8f2104a50b407d23c0fe9b31d1c1cb6b">trajectory_optimization::acados_update_params_sparse</a>(<a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, stage, object_indices.data(), object_boxes.data(),</div>
-<div class="line"><span class="lineno">  831</span>                                                                  parameter_count);</div>
-<div class="line"><span class="lineno">  832</span>    <span class="keywordflow">if</span> (status != ACADOS_SUCCESS) {</div>
-<div class="line"><span class="lineno">  833</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados object-box update failed with status &quot;</span> + std::to_string(status));</div>
+<div class="line"><span class="lineno">  780</span>    floating_dynamic_weight *= <a class="code hl_variable" href="#aa4a353b66c422bb468be9ae76f5c4373">dynamic_weight_</a>;</div>
+<div class="line"><span class="lineno">  781</span> </div>
+<div class="line"><span class="lineno">  782</span>    <span class="comment">// constraint activation</span></div>
+<div class="line"><span class="lineno">  783</span>    idx += parameter_count;</div>
+<div class="line"><span class="lineno">  784</span>    parameter_count = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#aa62c34535da64cdb8d41ff3406689790">p_constraint_activation_shape_</a>[0] * <a class="code hl_variable" href="#aa62c34535da64cdb8d41ff3406689790">p_constraint_activation_shape_</a>[1]);</div>
+<div class="line"><span class="lineno">  785</span>    std::array&lt;int, 2&gt; constraint_activation_indices{idx, idx + 1};</div>
+<div class="line"><span class="lineno">  786</span>    std::array&lt;double, 2&gt; constraint_activation{<a class="code hl_variable" href="#a91f42bd5452b5740cccbc3e2633835f3">object_constraints_active_</a> ? 1.0 : 0.0,</div>
+<div class="line"><span class="lineno">  787</span>                                                <a class="code hl_variable" href="#a43be8fdd4d8c05e9db8d02d4833e3579">consider_boundaries_</a> != <a class="code hl_enumvalue" href="#ab9e7fb45492cd6aea421f66528fefaf6a44c0a5aaad47a05b93c92fbccb076a50">CONSIDER_BOUNDARIES::NO_BOUNDS</a> ? 1.0 : 0.0};</div>
+<div class="line"><span class="lineno">  788</span>    status = <a class="code hl_function" href="namespacetrajectory__optimization.html#a8f2104a50b407d23c0fe9b31d1c1cb6b">trajectory_optimization::acados_update_params_sparse</a>(<a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, stage, constraint_activation_indices.data(),</div>
+<div class="line"><span class="lineno">  789</span>                                                                  constraint_activation.data(), parameter_count);</div>
+<div class="line"><span class="lineno">  790</span>    <span class="keywordflow">if</span> (status != ACADOS_SUCCESS) {</div>
+<div class="line"><span class="lineno">  791</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados constraint-activation update failed with status &quot;</span> + std::to_string(status));</div>
+<div class="line"><span class="lineno">  792</span>    }</div>
+<div class="line"><span class="lineno">  793</span> </div>
+<div class="line"><span class="lineno">  794</span>    <span class="comment">// objects</span></div>
+<div class="line"><span class="lineno">  795</span>    idx += parameter_count;</div>
+<div class="line"><span class="lineno">  796</span>    parameter_count = <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[0] * <a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[1]);</div>
+<div class="line"><span class="lineno">  797</span>    std::vector&lt;double&gt; object_boxes;</div>
+<div class="line"><span class="lineno">  798</span>    object_boxes.reserve(parameter_count);</div>
+<div class="line"><span class="lineno">  799</span>    <span class="keywordflow">for</span> (<span class="keywordtype">size_t</span> object_index = 0; object_index &lt; object_list.objects.size(); ++object_index) {</div>
+<div class="line"><span class="lineno">  800</span>      <span class="keyword">const</span> <span class="keyword">auto</span>&amp; <span class="keywordtype">object</span> = object_list.objects[object_index];</div>
+<div class="line"><span class="lineno">  801</span>      std::vector&lt;std::array&lt;double, 3&gt;&gt; target_states;</div>
+<div class="line"><span class="lineno">  802</span>      <span class="keywordflow">if</span> (!object_predictions[object_index].empty()) {</div>
+<div class="line"><span class="lineno">  803</span>        <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; prediction : object_predictions[object_index]) {</div>
+<div class="line"><span class="lineno">  804</span>          <span class="keyword">const</span> <span class="keywordtype">double</span> desired_time = <span class="keyword">static_cast&lt;</span><span class="keywordtype">double</span><span class="keyword">&gt;</span>(rclcpp::Time(ego_data.header.stamp).nanoseconds()) / 1e9 + dt * stage;</div>
+<div class="line"><span class="lineno">  805</span>          std::array&lt;double, 3&gt; state{};</div>
+<div class="line"><span class="lineno">  806</span>          <a class="code hl_function" href="#a7078ca86fddd680e64efd67a1a594f4a">linearInterpolation</a>(prediction.time, prediction.x, desired_time, state[0]);</div>
+<div class="line"><span class="lineno">  807</span>          <a class="code hl_function" href="#a7078ca86fddd680e64efd67a1a594f4a">linearInterpolation</a>(prediction.time, prediction.y, desired_time, state[1]);</div>
+<div class="line"><span class="lineno">  808</span>          <a class="code hl_function" href="#a7078ca86fddd680e64efd67a1a594f4a">linearInterpolation</a>(prediction.time, prediction.yaw, desired_time, state[2], <span class="keyword">true</span>);</div>
+<div class="line"><span class="lineno">  809</span>          target_states.push_back(state);</div>
+<div class="line"><span class="lineno">  810</span>        }</div>
+<div class="line"><span class="lineno">  811</span>      } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  812</span>        <span class="comment">// treat objects without a selected prediction as static</span></div>
+<div class="line"><span class="lineno">  813</span>        target_states.push_back({perception_msgs::object_access::getX(<span class="keywordtype">object</span>), perception_msgs::object_access::getY(<span class="keywordtype">object</span>),</div>
+<div class="line"><span class="lineno">  814</span>                                 perception_msgs::object_access::getYaw(<span class="keywordtype">object</span>)});</div>
+<div class="line"><span class="lineno">  815</span>      }</div>
+<div class="line"><span class="lineno">  816</span> </div>
+<div class="line"><span class="lineno">  817</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> offset_long = <span class="keywordtype">object</span>.state.reference_point.translation_to_geometric_center.x;</div>
+<div class="line"><span class="lineno">  818</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> offset_lat = <span class="keywordtype">object</span>.state.reference_point.translation_to_geometric_center.y;</div>
+<div class="line"><span class="lineno">  819</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> half_length = std::max(MIN_HALF_EXTENT, 0.5 * perception_msgs::object_access::getLength(<span class="keywordtype">object</span>));</div>
+<div class="line"><span class="lineno">  820</span>      <span class="keyword">const</span> <span class="keywordtype">double</span> half_width = std::max(MIN_HALF_EXTENT, 0.5 * perception_msgs::object_access::getWidth(<span class="keywordtype">object</span>));</div>
+<div class="line"><span class="lineno">  821</span>      <span class="keywordflow">for</span> (<span class="keyword">const</span> <span class="keyword">auto</span>&amp; state : target_states) {</div>
+<div class="line"><span class="lineno">  822</span>        <span class="comment">// ensure that the object position represents its geometric center</span></div>
+<div class="line"><span class="lineno">  823</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> cos_yaw = std::cos(state[2]);</div>
+<div class="line"><span class="lineno">  824</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> sin_yaw = std::sin(state[2]);</div>
+<div class="line"><span class="lineno">  825</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> center_x = state[0] + offset_long * cos_yaw - offset_lat * sin_yaw;</div>
+<div class="line"><span class="lineno">  826</span>        <span class="keyword">const</span> <span class="keywordtype">double</span> center_y = state[1] + offset_long * sin_yaw + offset_lat * cos_yaw;</div>
+<div class="line"><span class="lineno">  827</span>        object_boxes.insert(object_boxes.end(), {center_x, center_y, state[2], half_length, half_width, 1.0});</div>
+<div class="line"><span class="lineno">  828</span>        <span class="keywordflow">if</span> (object_boxes.size() &gt;= <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(parameter_count)) {</div>
+<div class="line"><span class="lineno">  829</span>          object_boxes.resize(parameter_count);</div>
+<div class="line"><span class="lineno">  830</span>          <span class="keywordflow">break</span>;</div>
+<div class="line"><span class="lineno">  831</span>        }</div>
+<div class="line"><span class="lineno">  832</span>      }</div>
+<div class="line"><span class="lineno">  833</span>      <span class="keywordflow">if</span> (object_boxes.size() &gt;= <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(parameter_count)) <span class="keywordflow">break</span>;</div>
 <div class="line"><span class="lineno">  834</span>    }</div>
-<div class="line"><span class="lineno">  835</span>  }</div>
-<div class="line"><span class="lineno">  836</span>  <span class="keyword">const</span> <span class="keyword">auto</span> elapsed_ms = std::chrono::duration&lt;double, std::milli&gt;(std::chrono::steady_clock::now() - start_time).count();</div>
-<div class="line"><span class="lineno">  837</span>  RCLCPP_DEBUG(get_logger(), <span class="stringliteral">&quot;setOcpParameters object-box duration: %.3f ms&quot;</span>, elapsed_ms);</div>
-<div class="line"><span class="lineno">  838</span>}</div>
+<div class="line"><span class="lineno">  835</span>    <span class="comment">// fill remaining object slots with inactive boxes</span></div>
+<div class="line"><span class="lineno">  836</span>    <span class="keywordflow">while</span> (object_boxes.size() &lt; <span class="keyword">static_cast&lt;</span><span class="keywordtype">size_t</span><span class="keyword">&gt;</span>(parameter_count)) {</div>
+<div class="line"><span class="lineno">  837</span>      object_boxes.insert(object_boxes.end(), {0.0, 0.0, 0.0, MIN_HALF_EXTENT, MIN_HALF_EXTENT, 0.0});</div>
+<div class="line"><span class="lineno">  838</span>    }</div>
+<div class="line"><span class="lineno">  839</span>    <span class="keywordflow">if</span> (<a class="code hl_variable" href="#abe7351f9f61300991a044ab68da9d0c9">debug_viz_</a>) <a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>.insert(<a class="code hl_variable" href="#ae8fd939fceb8e93646e62f95ab04aa3f">viz_object_boxes_</a>.end(), object_boxes.begin(), object_boxes.end());</div>
+<div class="line"><span class="lineno">  840</span> </div>
+<div class="line"><span class="lineno">  841</span>    std::vector&lt;int&gt; object_indices(parameter_count);</div>
+<div class="line"><span class="lineno">  842</span>    std::iota(object_indices.begin(), object_indices.end(), idx);</div>
+<div class="line"><span class="lineno">  843</span>    status = <a class="code hl_function" href="namespacetrajectory__optimization.html#a8f2104a50b407d23c0fe9b31d1c1cb6b">trajectory_optimization::acados_update_params_sparse</a>(<a class="code hl_variable" href="#aadc26d5fc9fc9018761382fb7c74d962">ocp_capsule_</a>, stage, object_indices.data(), object_boxes.data(),</div>
+<div class="line"><span class="lineno">  844</span>                                                                  parameter_count);</div>
+<div class="line"><span class="lineno">  845</span>    <span class="keywordflow">if</span> (status != ACADOS_SUCCESS) {</div>
+<div class="line"><span class="lineno">  846</span>      <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;acados object-box update failed with status &quot;</span> + std::to_string(status));</div>
+<div class="line"><span class="lineno">  847</span>    }</div>
+<div class="line"><span class="lineno">  848</span>  }</div>
+<div class="line"><span class="lineno">  849</span>  <span class="keyword">const</span> <span class="keyword">auto</span> elapsed_ms = std::chrono::duration&lt;double, std::milli&gt;(std::chrono::steady_clock::now() - start_time).count();</div>
+<div class="line"><span class="lineno">  850</span>  RCLCPP_DEBUG(get_logger(), <span class="stringliteral">&quot;setOcpParameters object-box duration: %.3f ms&quot;</span>, elapsed_ms);</div>
+<div class="line"><span class="lineno">  851</span>}</div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a7078ca86fddd680e64efd67a1a594f4a"><div class="ttname"><a href="#a7078ca86fddd680e64efd67a1a594f4a">trajectory_optimization::TrajectoryOptimizationNode::linearInterpolation</a></div><div class="ttdeci">bool linearInterpolation(const std::vector&lt; double &gt; &amp;X, const std::vector&lt; double &gt; &amp;Y, const double &amp;desired_x, double &amp;output_y, const bool wrap_angle=false)</div><div class="ttdoc">Interpolates a value from sampled data and optionally handles angle wrap-around.</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00023">utils.cpp:23</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a74b04ae02735cdb18cd3c7ef98a5cd17"><div class="ttname"><a href="#a74b04ae02735cdb18cd3c7ef98a5cd17">trajectory_optimization::TrajectoryOptimizationNode::p_dynamic_weight_shape_</a></div><div class="ttdeci">std::vector&lt; int64_t &gt; p_dynamic_weight_shape_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00431">trajectory_optimization_node.hpp:431</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aa62c34535da64cdb8d41ff3406689790"><div class="ttname"><a href="#aa62c34535da64cdb8d41ff3406689790">trajectory_optimization::TrajectoryOptimizationNode::p_constraint_activation_shape_</a></div><div class="ttdeci">std::vector&lt; int64_t &gt; p_constraint_activation_shape_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00432">trajectory_optimization_node.hpp:432</a></div></div>
@@ -2609,8 +2629,8 @@ template&lt;typename T &gt; </div>
 <div class="line"><span class="lineno">  248</span>    RCLCPP_INFO(this-&gt;get_logger(), <span class="stringliteral">&quot;OCP runs on reference trajectory callback&quot;</span>);</div>
 <div class="line"><span class="lineno">  249</span>  } <span class="keywordflow">else</span> {</div>
 <div class="line"><span class="lineno">  250</span>    RCLCPP_INFO(this-&gt;get_logger(), <span class="stringliteral">&quot;OCP runs continuously with frequency %f Hz&quot;</span>, <a class="code hl_variable" href="#a791d4c38742848ce1dcd1f832f56ffad">optimization_freq_</a>);</div>
-<div class="line"><span class="lineno">  251</span>    <a class="code hl_variable" href="#a1e2d49aab98ac3f0e523220df861fb47">planning_timer_</a> = this-&gt;create_wall_timer(std::chrono::duration&lt;double&gt;(1 / <a class="code hl_variable" href="#a791d4c38742848ce1dcd1f832f56ffad">optimization_freq_</a>),</div>
-<div class="line"><span class="lineno">  252</span>                                              std::bind(&amp;<a class="code hl_function" href="#a7d49c32ab2e50a40104393008804c7fc">TrajectoryOptimizationNode::planningCycle</a>, <span class="keyword">this</span>));</div>
+<div class="line"><span class="lineno">  251</span>    <a class="code hl_variable" href="#a1e2d49aab98ac3f0e523220df861fb47">planning_timer_</a> = this-&gt;create_timer(std::chrono::duration&lt;double&gt;(1 / <a class="code hl_variable" href="#a791d4c38742848ce1dcd1f832f56ffad">optimization_freq_</a>),</div>
+<div class="line"><span class="lineno">  252</span>                                         std::bind(&amp;<a class="code hl_function" href="#a7d49c32ab2e50a40104393008804c7fc">TrajectoryOptimizationNode::planningCycle</a>, <span class="keyword">this</span>));</div>
 <div class="line"><span class="lineno">  253</span>  }</div>
 <div class="line"><span class="lineno">  254</span> </div>
 <div class="line"><span class="lineno">  255</span>  <span class="comment">// init reference trajectory</span></div>
@@ -2637,21 +2657,14 @@ template&lt;typename T &gt; </div>
 <div class="line"><span class="lineno">  276</span>              link_pubs.size());</div>
 <div class="line"><span class="lineno">  277</span>  TRACETOOLS_TRACEPOINT(message_link_periodic_async, link_subs.data(), link_subs.size(), link_pubs.data(), link_pubs.size());</div>
 <div class="line"><span class="lineno">  278</span>}</div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a20719a735c8fb224041edeac69fb2006"><div class="ttname"><a href="#a20719a735c8fb224041edeac69fb2006">trajectory_optimization::TrajectoryOptimizationNode::routeCallback</a></div><div class="ttdeci">void routeCallback(const route_planning_msgs::msg::Route::ConstSharedPtr msg)</div><div class="ttdoc">Stores the current route used for boundary constraints when enabled.</div><div class="ttdef"><b>Definition</b> <a href="callbacks_8cpp_source.html#l00031">callbacks.cpp:31</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a288f0bca5265ddb5088a6560dfedc885"><div class="ttname"><a href="#a288f0bca5265ddb5088a6560dfedc885">trajectory_optimization::TrajectoryOptimizationNode::object_marker_pub_</a></div><div class="ttdeci">rclcpp::Publisher&lt; visualization_msgs::msg::MarkerArray &gt;::SharedPtr object_marker_pub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00365">trajectory_optimization_node.hpp:365</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a60d4a49ba088e4c32e2a8a535cd2704d"><div class="ttname"><a href="#a60d4a49ba088e4c32e2a8a535cd2704d">trajectory_optimization::TrajectoryOptimizationNode::ego_marker_pub_</a></div><div class="ttdeci">rclcpp::Publisher&lt; visualization_msgs::msg::MarkerArray &gt;::SharedPtr ego_marker_pub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00366">trajectory_optimization_node.hpp:366</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a6d26237722ed8d55dd2590f492294a49"><div class="ttname"><a href="#a6d26237722ed8d55dd2590f492294a49">trajectory_optimization::TrajectoryOptimizationNode::objectListCallback</a></div><div class="ttdeci">void objectListCallback(const perception_msgs::msg::ObjectList::ConstSharedPtr msg)</div><div class="ttdoc">Stores the current object list when object handling is enabled.</div><div class="ttdef"><b>Definition</b> <a href="callbacks_8cpp_source.html#l00012">callbacks.cpp:12</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a7859d1852890017b7f74969db2f501c5"><div class="ttname"><a href="#a7859d1852890017b7f74969db2f501c5">trajectory_optimization::TrajectoryOptimizationNode::egoDataCallback</a></div><div class="ttdeci">void egoDataCallback(const perception_msgs::msg::EgoData::ConstSharedPtr msg)</div><div class="ttdoc">Stores the latest ego state used by the optimizer.</div><div class="ttdef"><b>Definition</b> <a href="callbacks_8cpp_source.html#l00007">callbacks.cpp:7</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a8759d5e72841b9ae521b51d6a0fdceb4"><div class="ttname"><a href="#a8759d5e72841b9ae521b51d6a0fdceb4">trajectory_optimization::TrajectoryOptimizationNode::tf2_buffer_</a></div><div class="ttdeci">std::unique_ptr&lt; tf2_ros::Buffer &gt; tf2_buffer_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00371">trajectory_optimization_node.hpp:371</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a907647de845efbb30cdef5e9976b7145"><div class="ttname"><a href="#a907647de845efbb30cdef5e9976b7145">trajectory_optimization::TrajectoryOptimizationNode::route_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; route_planning_msgs::msg::Route &gt;::SharedPtr route_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00361">trajectory_optimization_node.hpp:361</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a909dd3cfe2a3acf33d0b1af5b7c45350"><div class="ttname"><a href="#a909dd3cfe2a3acf33d0b1af5b7c45350">trajectory_optimization::TrajectoryOptimizationNode::parametersCallback</a></div><div class="ttdeci">rcl_interfaces::msg::SetParametersResult parametersCallback(const std::vector&lt; rclcpp::Parameter &gt; &amp;parameters)</div><div class="ttdoc">Applies parameter updates that can be reconfigured while the node is running.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00179">trajectory_optimization_node.cpp:179</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a916c5b401cd54e406e6d3fb0aa6c0e4e"><div class="ttname"><a href="#a916c5b401cd54e406e6d3fb0aa6c0e4e">trajectory_optimization::TrajectoryOptimizationNode::parameters_callback_</a></div><div class="ttdeci">OnSetParametersCallbackHandle::SharedPtr parameters_callback_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00357">trajectory_optimization_node.hpp:357</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a9fe9992acf8d19a2234e3f1e264fe8a6"><div class="ttname"><a href="#a9fe9992acf8d19a2234e3f1e264fe8a6">trajectory_optimization::TrajectoryOptimizationNode::boundary_pub_</a></div><div class="ttdeci">rclcpp::Publisher&lt; visualization_msgs::msg::MarkerArray &gt;::SharedPtr boundary_pub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00367">trajectory_optimization_node.hpp:367</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ab5aee7af80f32a47684396ef14ccffa4"><div class="ttname"><a href="#ab5aee7af80f32a47684396ef14ccffa4">trajectory_optimization::TrajectoryOptimizationNode::ego_data_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; perception_msgs::msg::EgoData &gt;::SharedPtr ego_data_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00359">trajectory_optimization_node.hpp:359</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ac6b9124774753ee2a92103c85d66b6b3"><div class="ttname"><a href="#ac6b9124774753ee2a92103c85d66b6b3">trajectory_optimization::TrajectoryOptimizationNode::object_list_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; perception_msgs::msg::ObjectList &gt;::SharedPtr object_list_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00360">trajectory_optimization_node.hpp:360</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ad83f4cbe8042653672ddc12c8fa40b30"><div class="ttname"><a href="#ad83f4cbe8042653672ddc12c8fa40b30">trajectory_optimization::TrajectoryOptimizationNode::referenceTrajectoryCallback</a></div><div class="ttdeci">void referenceTrajectoryCallback(const trajectory_planning_msgs::msg::Trajectory::ConstSharedPtr msg)</div><div class="ttdoc">Updates the reference trajectory and optionally triggers optimization immediately.</div><div class="ttdef"><b>Definition</b> <a href="callbacks_8cpp_source.html#l00022">callbacks.cpp:22</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ae749aad9523f98b48a3b3faabd4d2116"><div class="ttname"><a href="#ae749aad9523f98b48a3b3faabd4d2116">trajectory_optimization::TrajectoryOptimizationNode::tf2_listener_</a></div><div class="ttdeci">std::shared_ptr&lt; tf2_ros::TransformListener &gt; tf2_listener_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00372">trajectory_optimization_node.hpp:372</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aecceccde82b9cb7818c610f191142099"><div class="ttname"><a href="#aecceccde82b9cb7818c610f191142099">trajectory_optimization::TrajectoryOptimizationNode::reference_trajectory_sub_</a></div><div class="ttdeci">rclcpp::Subscription&lt; trajectory_planning_msgs::msg::Trajectory &gt;::SharedPtr reference_trajectory_sub_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00362">trajectory_optimization_node.hpp:362</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -2897,56 +2910,56 @@ template&lt;typename T &gt; </div>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd><code>true</code> if all optimizer inputs were updated successfully. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="trajectory__optimization__node_8cpp_source.html#l00597">597</a> of file <a class="el" href="trajectory__optimization__node_8cpp_source.html">trajectory_optimization_node.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  600</span>                                                                                                                    {</div>
-<div class="line"><span class="lineno">  601</span>  <span class="comment">// transform inputs to target base_link frame</span></div>
-<div class="line"><span class="lineno">  602</span>  trajectory_planning_msgs::msg::Trajectory tf_reference_trajectory;</div>
-<div class="line"><span class="lineno">  603</span>  perception_msgs::msg::ObjectList tf_object_list;</div>
-<div class="line"><span class="lineno">  604</span>  route_planning_msgs::msg::Route tf_route;</div>
-<div class="line"><span class="lineno">  605</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  606</span>    <span class="comment">// reference trajectory</span></div>
-<div class="line"><span class="lineno">  607</span>    tf_reference_trajectory =</div>
-<div class="line"><span class="lineno">  608</span>        <a class="code hl_variable" href="#a8759d5e72841b9ae521b51d6a0fdceb4">tf2_buffer_</a>-&gt;transform(reference_trajectory, <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>, tf2_ros::fromMsg(ego_data.header.stamp),</div>
-<div class="line"><span class="lineno">  609</span>                               <a class="code hl_variable" href="#acb3ec1d04f032e6c30c7df8fff6243be">fixed_over_time_frame_id_</a>, tf2::durationFromSec(0.01));</div>
-<div class="line"><span class="lineno">  610</span>    <span class="comment">// object list</span></div>
-<div class="line"><span class="lineno">  611</span>    <span class="keywordflow">if</span> (!object_list.objects.empty() &amp;&amp; object_list.header.frame_id != <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>) {</div>
-<div class="line"><span class="lineno">  612</span>      tf_object_list = <a class="code hl_variable" href="#a8759d5e72841b9ae521b51d6a0fdceb4">tf2_buffer_</a>-&gt;transform(object_list, <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>, tf2_ros::fromMsg(ego_data.header.stamp),</div>
-<div class="line"><span class="lineno">  613</span>                                              <a class="code hl_variable" href="#acb3ec1d04f032e6c30c7df8fff6243be">fixed_over_time_frame_id_</a>, tf2::durationFromSec(0.01));</div>
-<div class="line"><span class="lineno">  614</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  615</span>      tf_object_list = object_list;</div>
-<div class="line"><span class="lineno">  616</span>    }</div>
-<div class="line"><span class="lineno">  617</span>    <a class="code hl_function" href="#a584d5fa6996c92b4f74d4a5300880640">keepNClosestObjects</a>(tf_object_list, <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[0]), <a class="code hl_variable" href="#ab48eb39c1ff78eae727021ad3ca19c87">ignore_objects_behind_ego_</a>);</div>
-<div class="line"><span class="lineno">  618</span>    <span class="comment">// route</span></div>
-<div class="line"><span class="lineno">  619</span>    <span class="keywordflow">if</span> (!route.route_elements.empty() &amp;&amp; route.header.frame_id != <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>) {</div>
-<div class="line"><span class="lineno">  620</span>      tf_route = <a class="code hl_variable" href="#a8759d5e72841b9ae521b51d6a0fdceb4">tf2_buffer_</a>-&gt;transform(route, <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>, tf2_ros::fromMsg(ego_data.header.stamp),</div>
-<div class="line"><span class="lineno">  621</span>                                        <a class="code hl_variable" href="#acb3ec1d04f032e6c30c7df8fff6243be">fixed_over_time_frame_id_</a>, tf2::durationFromSec(0.1));</div>
-<div class="line"><span class="lineno">  622</span>    } <span class="keywordflow">else</span> {</div>
-<div class="line"><span class="lineno">  623</span>      tf_route = route;</div>
-<div class="line"><span class="lineno">  624</span>    }</div>
-<div class="line"><span class="lineno">  625</span>  } <span class="keywordflow">catch</span> (tf2::TransformException&amp; ex) {</div>
-<div class="line"><span class="lineno">  626</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;Transformation is not available. Ex: %s&quot;</span>, ex.what());</div>
-<div class="line"><span class="lineno">  627</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  628</span>  }</div>
-<div class="line"><span class="lineno">  629</span> </div>
-<div class="line"><span class="lineno">  630</span>  <span class="keywordflow">if</span> (trajectory_planning_msgs::trajectory_access::getSamplePointSize(tf_reference_trajectory) &lt;= 0) {</div>
-<div class="line"><span class="lineno">  631</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Reference trajectory contains no sample points.&quot;</span>);</div>
-<div class="line"><span class="lineno">  632</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  633</span>  }</div>
-<div class="line"><span class="lineno">  634</span> </div>
-<div class="line"><span class="lineno">  635</span>  <span class="comment">// update ocp parameters</span></div>
-<div class="line"><span class="lineno">  636</span>  <span class="keywordflow">try</span> {</div>
-<div class="line"><span class="lineno">  637</span>    this-&gt;<a class="code hl_function" href="#aeeef9361984cb36b8e41505829a8226b">setOcpGlobalParameters</a>(<a class="code hl_variable" href="#a285ceccc1665fc8bc3a7428c596ac2a6">cost_weights_</a>, tf_reference_trajectory, tf_route);</div>
-<div class="line"><span class="lineno">  638</span>    this-&gt;<a class="code hl_function" href="#a6b6410c096095e7b0df432a50a4b6c29">setOcpParameters</a>(ego_data, tf_object_list);</div>
-<div class="line"><span class="lineno">  639</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; e) {</div>
-<div class="line"><span class="lineno">  640</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Exception while setting OCP parameters: %s&quot;</span>, e.what());</div>
-<div class="line"><span class="lineno">  641</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
-<div class="line"><span class="lineno">  642</span>  }</div>
-<div class="line"><span class="lineno">  643</span> </div>
-<div class="line"><span class="lineno">  644</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
-<div class="line"><span class="lineno">  645</span>}</div>
+<p class="definition">Definition at line <a class="el" href="trajectory__optimization__node_8cpp_source.html#l00610">610</a> of file <a class="el" href="trajectory__optimization__node_8cpp_source.html">trajectory_optimization_node.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  613</span>                                                                                                                    {</div>
+<div class="line"><span class="lineno">  614</span>  <span class="comment">// transform inputs to target base_link frame</span></div>
+<div class="line"><span class="lineno">  615</span>  trajectory_planning_msgs::msg::Trajectory tf_reference_trajectory;</div>
+<div class="line"><span class="lineno">  616</span>  perception_msgs::msg::ObjectList tf_object_list;</div>
+<div class="line"><span class="lineno">  617</span>  route_planning_msgs::msg::Route tf_route;</div>
+<div class="line"><span class="lineno">  618</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  619</span>    <span class="comment">// reference trajectory</span></div>
+<div class="line"><span class="lineno">  620</span>    tf_reference_trajectory =</div>
+<div class="line"><span class="lineno">  621</span>        <a class="code hl_variable" href="#a8759d5e72841b9ae521b51d6a0fdceb4">tf2_buffer_</a>-&gt;transform(reference_trajectory, <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>, tf2_ros::fromMsg(ego_data.header.stamp),</div>
+<div class="line"><span class="lineno">  622</span>                               <a class="code hl_variable" href="#acb3ec1d04f032e6c30c7df8fff6243be">fixed_over_time_frame_id_</a>, tf2::durationFromSec(0.01));</div>
+<div class="line"><span class="lineno">  623</span>    <span class="comment">// object list</span></div>
+<div class="line"><span class="lineno">  624</span>    <span class="keywordflow">if</span> (!object_list.objects.empty() &amp;&amp; object_list.header.frame_id != <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>) {</div>
+<div class="line"><span class="lineno">  625</span>      tf_object_list = <a class="code hl_variable" href="#a8759d5e72841b9ae521b51d6a0fdceb4">tf2_buffer_</a>-&gt;transform(object_list, <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>, tf2_ros::fromMsg(ego_data.header.stamp),</div>
+<div class="line"><span class="lineno">  626</span>                                              <a class="code hl_variable" href="#acb3ec1d04f032e6c30c7df8fff6243be">fixed_over_time_frame_id_</a>, tf2::durationFromSec(0.01));</div>
+<div class="line"><span class="lineno">  627</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  628</span>      tf_object_list = object_list;</div>
+<div class="line"><span class="lineno">  629</span>    }</div>
+<div class="line"><span class="lineno">  630</span>    <a class="code hl_function" href="#a584d5fa6996c92b4f74d4a5300880640">keepNClosestObjects</a>(tf_object_list, <span class="keyword">static_cast&lt;</span><span class="keywordtype">int</span><span class="keyword">&gt;</span>(<a class="code hl_variable" href="#a963ba148a5db468435861bca03599fbc">p_objects_shape_</a>[0]), <a class="code hl_variable" href="#ab48eb39c1ff78eae727021ad3ca19c87">ignore_objects_behind_ego_</a>);</div>
+<div class="line"><span class="lineno">  631</span>    <span class="comment">// route</span></div>
+<div class="line"><span class="lineno">  632</span>    <span class="keywordflow">if</span> (!route.route_elements.empty() &amp;&amp; route.header.frame_id != <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>) {</div>
+<div class="line"><span class="lineno">  633</span>      tf_route = <a class="code hl_variable" href="#a8759d5e72841b9ae521b51d6a0fdceb4">tf2_buffer_</a>-&gt;transform(route, <a class="code hl_variable" href="#a5f072ab95f04a5b347c60ae0a54ea878">vehicle_frame_id_</a>, tf2_ros::fromMsg(ego_data.header.stamp),</div>
+<div class="line"><span class="lineno">  634</span>                                        <a class="code hl_variable" href="#acb3ec1d04f032e6c30c7df8fff6243be">fixed_over_time_frame_id_</a>, tf2::durationFromSec(0.1));</div>
+<div class="line"><span class="lineno">  635</span>    } <span class="keywordflow">else</span> {</div>
+<div class="line"><span class="lineno">  636</span>      tf_route = route;</div>
+<div class="line"><span class="lineno">  637</span>    }</div>
+<div class="line"><span class="lineno">  638</span>  } <span class="keywordflow">catch</span> (tf2::TransformException&amp; ex) {</div>
+<div class="line"><span class="lineno">  639</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;Transformation is not available. Ex: %s&quot;</span>, ex.what());</div>
+<div class="line"><span class="lineno">  640</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  641</span>  }</div>
+<div class="line"><span class="lineno">  642</span> </div>
+<div class="line"><span class="lineno">  643</span>  <span class="keywordflow">if</span> (trajectory_planning_msgs::trajectory_access::getSamplePointSize(tf_reference_trajectory) &lt;= 0) {</div>
+<div class="line"><span class="lineno">  644</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Reference trajectory contains no sample points.&quot;</span>);</div>
+<div class="line"><span class="lineno">  645</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  646</span>  }</div>
+<div class="line"><span class="lineno">  647</span> </div>
+<div class="line"><span class="lineno">  648</span>  <span class="comment">// update ocp parameters</span></div>
+<div class="line"><span class="lineno">  649</span>  <span class="keywordflow">try</span> {</div>
+<div class="line"><span class="lineno">  650</span>    this-&gt;<a class="code hl_function" href="#aeeef9361984cb36b8e41505829a8226b">setOcpGlobalParameters</a>(<a class="code hl_variable" href="#a285ceccc1665fc8bc3a7428c596ac2a6">cost_weights_</a>, tf_reference_trajectory, tf_route);</div>
+<div class="line"><span class="lineno">  651</span>    this-&gt;<a class="code hl_function" href="#a6b6410c096095e7b0df432a50a4b6c29">setOcpParameters</a>(ego_data, tf_object_list);</div>
+<div class="line"><span class="lineno">  652</span>  } <span class="keywordflow">catch</span> (<span class="keyword">const</span> std::exception&amp; e) {</div>
+<div class="line"><span class="lineno">  653</span>    RCLCPP_ERROR(this-&gt;get_logger(), <span class="stringliteral">&quot;Exception while setting OCP parameters: %s&quot;</span>, e.what());</div>
+<div class="line"><span class="lineno">  654</span>    <span class="keywordflow">return</span> <span class="keyword">false</span>;</div>
+<div class="line"><span class="lineno">  655</span>  }</div>
+<div class="line"><span class="lineno">  656</span> </div>
+<div class="line"><span class="lineno">  657</span>  <span class="keywordflow">return</span> <span class="keyword">true</span>;</div>
+<div class="line"><span class="lineno">  658</span>}</div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a584d5fa6996c92b4f74d4a5300880640"><div class="ttname"><a href="#a584d5fa6996c92b4f74d4a5300880640">trajectory_optimization::TrajectoryOptimizationNode::keepNClosestObjects</a></div><div class="ttdeci">static void keepNClosestObjects(perception_msgs::msg::ObjectList &amp;object_list, const int n_objects, const bool ignore_objects_behind_ego)</div><div class="ttdoc">Keeps the nearest objects, optionally excluding those behind the ego vehicle.</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00088">utils.cpp:88</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a6b6410c096095e7b0df432a50a4b6c29"><div class="ttname"><a href="#a6b6410c096095e7b0df432a50a4b6c29">trajectory_optimization::TrajectoryOptimizationNode::setOcpParameters</a></div><div class="ttdeci">void setOcpParameters(const perception_msgs::msg::EgoData &amp;ego_data, const perception_msgs::msg::ObjectList &amp;object_list)</div><div class="ttdoc">Writes stage-wise object, boundary-activation, and dynamic-weighting parameters into the OCP.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00708">trajectory_optimization_node.cpp:708</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aeeef9361984cb36b8e41505829a8226b"><div class="ttname"><a href="#aeeef9361984cb36b8e41505829a8226b">trajectory_optimization::TrajectoryOptimizationNode::setOcpGlobalParameters</a></div><div class="ttdeci">void setOcpGlobalParameters(const std::vector&lt; double &gt; &amp;cost_weights, const trajectory_planning_msgs::msg::Trajectory &amp;reference_trajectory, const route_planning_msgs::msg::Route &amp;route)</div><div class="ttdoc">Writes stage-independent data into the OCP.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00647">trajectory_optimization_node.cpp:647</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a6b6410c096095e7b0df432a50a4b6c29"><div class="ttname"><a href="#a6b6410c096095e7b0df432a50a4b6c29">trajectory_optimization::TrajectoryOptimizationNode::setOcpParameters</a></div><div class="ttdeci">void setOcpParameters(const perception_msgs::msg::EgoData &amp;ego_data, const perception_msgs::msg::ObjectList &amp;object_list)</div><div class="ttdoc">Writes stage-wise object, boundary-activation, and dynamic-weighting parameters into the OCP.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00721">trajectory_optimization_node.cpp:721</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aeeef9361984cb36b8e41505829a8226b"><div class="ttname"><a href="#aeeef9361984cb36b8e41505829a8226b">trajectory_optimization::TrajectoryOptimizationNode::setOcpGlobalParameters</a></div><div class="ttdeci">void setOcpGlobalParameters(const std::vector&lt; double &gt; &amp;cost_weights, const trajectory_planning_msgs::msg::Trajectory &amp;reference_trajectory, const route_planning_msgs::msg::Route &amp;route)</div><div class="ttdoc">Writes stage-independent data into the OCP.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8cpp_source.html#l00660">trajectory_optimization_node.cpp:660</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
