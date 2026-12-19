@@ -26,22 +26,22 @@ namespace dummy_input_generation {
 DummyInputGenerationNode::DummyInputGenerationNode(const rclcpp::NodeOptions& options)
     : Node("dummy_input_generation_node", options) {
   // declare and load node parameters; setup node
+  // no step for ranges that include 0: rclcpp's step check rejects 0.0 on arm64 due to FMA rounding
   this->declareAndLoadParameter("publish_frequency", publish_frequency_, "Publish frequency in Hz", true, true, false, 0.01,
                                 100.0, 0.01);
   this->declareAndLoadParameter("message_frame_id", message_frame_id_, "Common frame ID for all published messages");
 
   this->declareAndLoadParameter("ego_state_model", ego_state_model_, "Ego state model used for published EgoData", true, false,
                                 false, std::nullopt, std::nullopt, std::nullopt, "Valid values: ackermann, rws");
-  this->declareAndLoadParameter("ego_vel_lon", ego_vel_lon_, "Ego longitudinal velocity [m/s]", true, false, false, -20.0, 40.0,
-                                0.1);
+  this->declareAndLoadParameter("ego_vel_lon", ego_vel_lon_, "Ego longitudinal velocity [m/s]", true, false, false, -20.0, 40.0);
   this->declareAndLoadParameter("ego_acc_lon", ego_acc_lon_, "Ego longitudinal acceleration [m/s^2]", true, false, false, -10.0,
-                                10.0, 0.1);
+                                10.0);
   this->declareAndLoadParameter("ego_steering_angle_ack", ego_steering_angle_ack_, "Ackermann steering angle [rad]", true, false,
-                                false, -3.14 / 2, 3.14 / 2, 0.01);
+                                false, -3.14 / 2, 3.14 / 2);
   this->declareAndLoadParameter("ego_steering_angle_front", ego_steering_angle_front_, "Front steering angle for RWS [rad]", true,
-                                false, false, -3.14 / 2, 3.14 / 2, 0.01);
+                                false, false, -3.14 / 2, 3.14 / 2);
   this->declareAndLoadParameter("ego_steering_angle_rear", ego_steering_angle_rear_, "Rear steering angle for RWS [rad]", true,
-                                false, false, -3.14 / 2, 3.14 / 2, 0.01);
+                                false, false, -3.14 / 2, 3.14 / 2);
   this->declareAndLoadParameter("ego_translation_to_geometric_center", ego_translation_to_geometric_center_,
                                 "Translation from ego reference point to geometric center [x, y, z]");
 
@@ -70,7 +70,7 @@ DummyInputGenerationNode::DummyInputGenerationNode(const rclcpp::NodeOptions& op
   this->declareAndLoadParameter("object_delta_y", object_delta_y_, "Delta y between objects");
   this->declareAndLoadParameter("object_length", object_length_, "Object length [m]", true, false, false, 0.1, 20.0, 0.1);
   this->declareAndLoadParameter("object_width", object_width_, "Object width [m]", true, false, false, 0.1, 10.0, 0.1);
-  this->declareAndLoadParameter("object_yaw", object_yaw_, "Object yaw [rad]", true, false, false, -3.14, 3.14, 0.01);
+  this->declareAndLoadParameter("object_yaw", object_yaw_, "Object yaw [rad]", true, false, false, -3.14, 3.14);
 
   this->setup();
 }
