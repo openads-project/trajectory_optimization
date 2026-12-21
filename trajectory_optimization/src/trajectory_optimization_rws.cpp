@@ -71,6 +71,8 @@ std::vector<double> TrajectoryOptimizationRWSNode::getBiLevelX0(const perception
     const auto ego_a = projectVectorAonV(perception_msgs::object_access::getAcceleration(ego_data),
                                          perception_msgs::object_access::getVelocity(ego_data));
     RCLCPP_WARN(this->get_logger(), "Velocity reinit: v_tgt: %f, a_tgt: %f, ego_v: %f, ego_a: %f", v_tgt, a_tgt, ego_v, ego_a);
+    // reset the control guess at standstill to avoid reusing braking inputs
+    if (perception_msgs::object_access::getStandstill(ego_data)) control_guess_.clear();
     v_tgt = ego_v;
     a_tgt = ego_a;
   }
