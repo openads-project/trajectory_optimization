@@ -28,7 +28,7 @@
  <tbody>
  <tr id="projectrow">
   <td id="projectalign">
-   <div id="projectname">trajectory_optimization<span id="projectnumber">&#160;v1.6.0</span>
+   <div id="projectname">trajectory_optimization<span id="projectnumber">&#160;v1.6.1</span>
    </div>
   </td>
  </tr>
@@ -492,13 +492,13 @@ Additional Inherited Members</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Vehicle slip angle in radians. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00131">131</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  131</span>                                                                                                                       {</div>
-<div class="line"><span class="lineno">  132</span>  <span class="keywordtype">double</span> wheel_base = <a class="code hl_variable" href="#a15404e5cb5a3fa28f40c4c22ab58dc42">distance_front_axle_</a> + <a class="code hl_variable" href="#a514292a1ecac95a88ed639d70808033b">distance_rear_axle_</a>;</div>
-<div class="line"><span class="lineno">  133</span>  <span class="keywordtype">double</span> slip_angle =</div>
-<div class="line"><span class="lineno">  134</span>      atan(<a class="code hl_variable" href="#a514292a1ecac95a88ed639d70808033b">distance_rear_axle_</a> / wheel_base * tan(delta_front) + <a class="code hl_variable" href="#a15404e5cb5a3fa28f40c4c22ab58dc42">distance_front_axle_</a> / wheel_base * tan(delta_rear));</div>
-<div class="line"><span class="lineno">  135</span>  <span class="keywordflow">return</span> slip_angle;</div>
-<div class="line"><span class="lineno">  136</span>}</div>
+<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00133">133</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  133</span>                                                                                                                       {</div>
+<div class="line"><span class="lineno">  134</span>  <span class="keywordtype">double</span> wheel_base = <a class="code hl_variable" href="#a15404e5cb5a3fa28f40c4c22ab58dc42">distance_front_axle_</a> + <a class="code hl_variable" href="#a514292a1ecac95a88ed639d70808033b">distance_rear_axle_</a>;</div>
+<div class="line"><span class="lineno">  135</span>  <span class="keywordtype">double</span> slip_angle =</div>
+<div class="line"><span class="lineno">  136</span>      atan(<a class="code hl_variable" href="#a514292a1ecac95a88ed639d70808033b">distance_rear_axle_</a> / wheel_base * tan(delta_front) + <a class="code hl_variable" href="#a15404e5cb5a3fa28f40c4c22ab58dc42">distance_front_axle_</a> / wheel_base * tan(delta_rear));</div>
+<div class="line"><span class="lineno">  137</span>  <span class="keywordflow">return</span> slip_angle;</div>
+<div class="line"><span class="lineno">  138</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -535,21 +535,21 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a6cadb78ac010b37b50e4c7ac9ea67e37">trajectory_optimization::TrajectoryOptimizationNode</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00116">116</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  116</span>                                                                                                            {</div>
-<div class="line"><span class="lineno">  117</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt;= <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++i) {</div>
-<div class="line"><span class="lineno">  118</span>    trajectory_planning_msgs::trajectory_access::setX(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 0], i);</div>
-<div class="line"><span class="lineno">  119</span>    trajectory_planning_msgs::trajectory_access::setY(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 1], i);</div>
-<div class="line"><span class="lineno">  120</span>    trajectory_planning_msgs::trajectory_access::setS(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 2], i);</div>
-<div class="line"><span class="lineno">  121</span>    trajectory_planning_msgs::trajectory_access::setV(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 3], i);</div>
-<div class="line"><span class="lineno">  122</span>    trajectory_planning_msgs::trajectory_access::setA(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 4], i);</div>
-<div class="line"><span class="lineno">  123</span>    trajectory_planning_msgs::trajectory_access::setTheta(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 5], i);</div>
-<div class="line"><span class="lineno">  124</span>    trajectory_planning_msgs::trajectory_access::setDeltaFront(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 6], i);</div>
-<div class="line"><span class="lineno">  125</span>    trajectory_planning_msgs::trajectory_access::setDeltaRear(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 7], i);</div>
-<div class="line"><span class="lineno">  126</span>    trajectory_planning_msgs::trajectory_access::setBeta(</div>
-<div class="line"><span class="lineno">  127</span>        trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 6], <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 7], <a class="code hl_variable" href="#a15404e5cb5a3fa28f40c4c22ab58dc42">distance_front_axle_</a>, <a class="code hl_variable" href="#a514292a1ecac95a88ed639d70808033b">distance_rear_axle_</a>, i);</div>
-<div class="line"><span class="lineno">  128</span>  }</div>
-<div class="line"><span class="lineno">  129</span>}</div>
+<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00118">118</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  118</span>                                                                                                            {</div>
+<div class="line"><span class="lineno">  119</span>  <span class="keywordflow">for</span> (<span class="keywordtype">int</span> i = 0; i &lt;= <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aa08bdf1236e3e439bcf6a8f022e1bbec">n_shots_</a>; ++i) {</div>
+<div class="line"><span class="lineno">  120</span>    trajectory_planning_msgs::trajectory_access::setX(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 0], i);</div>
+<div class="line"><span class="lineno">  121</span>    trajectory_planning_msgs::trajectory_access::setY(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 1], i);</div>
+<div class="line"><span class="lineno">  122</span>    trajectory_planning_msgs::trajectory_access::setS(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 2], i);</div>
+<div class="line"><span class="lineno">  123</span>    trajectory_planning_msgs::trajectory_access::setV(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 3], i);</div>
+<div class="line"><span class="lineno">  124</span>    trajectory_planning_msgs::trajectory_access::setA(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 4], i);</div>
+<div class="line"><span class="lineno">  125</span>    trajectory_planning_msgs::trajectory_access::setTheta(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 5], i);</div>
+<div class="line"><span class="lineno">  126</span>    trajectory_planning_msgs::trajectory_access::setDeltaFront(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 6], i);</div>
+<div class="line"><span class="lineno">  127</span>    trajectory_planning_msgs::trajectory_access::setDeltaRear(trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 7], i);</div>
+<div class="line"><span class="lineno">  128</span>    trajectory_planning_msgs::trajectory_access::setBeta(</div>
+<div class="line"><span class="lineno">  129</span>        trajectory, <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 6], <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">xtraj_</a>[i * *<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx + 7], <a class="code hl_variable" href="#a15404e5cb5a3fa28f40c4c22ab58dc42">distance_front_axle_</a>, <a class="code hl_variable" href="#a514292a1ecac95a88ed639d70808033b">distance_rear_axle_</a>, i);</div>
+<div class="line"><span class="lineno">  130</span>  }</div>
+<div class="line"><span class="lineno">  131</span>}</div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a1f540ee33ded3a5d43cf1db427e997bc"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a1f540ee33ded3a5d43cf1db427e997bc">trajectory_optimization::TrajectoryOptimizationNode::xtraj_</a></div><div class="ttdeci">std::vector&lt; double &gt; xtraj_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00447">trajectory_optimization_node.hpp:447</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aa08bdf1236e3e439bcf6a8f022e1bbec"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aa08bdf1236e3e439bcf6a8f022e1bbec">trajectory_optimization::TrajectoryOptimizationNode::n_shots_</a></div><div class="ttdeci">int n_shots_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00388">trajectory_optimization_node.hpp:388</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_aeee87443815e3fadbce070c0bc9c3abd"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">trajectory_optimization::TrajectoryOptimizationNode::nlp_dims_</a></div><div class="ttdeci">ocp_nlp_dims * nlp_dims_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00441">trajectory_optimization_node.hpp:441</a></div></div>
@@ -641,36 +641,39 @@ Additional Inherited Members</h2></td></tr>
 <div class="line"><span class="lineno">   71</span>    <span class="keyword">const</span> <span class="keyword">auto</span> ego_a = <a class="code hl_function" href="#a6bb38a4a06a56454fd2f007ab484f483">projectVectorAonV</a>(perception_msgs::object_access::getAcceleration(ego_data),</div>
 <div class="line"><span class="lineno">   72</span>                                         perception_msgs::object_access::getVelocity(ego_data));</div>
 <div class="line"><span class="lineno">   73</span>    RCLCPP_WARN(this-&gt;get_logger(), <span class="stringliteral">&quot;Velocity reinit: v_tgt: %f, a_tgt: %f, ego_v: %f, ego_a: %f&quot;</span>, v_tgt, a_tgt, ego_v, ego_a);</div>
-<div class="line"><span class="lineno">   74</span>    v_tgt = ego_v;</div>
-<div class="line"><span class="lineno">   75</span>    a_tgt = ego_a;</div>
-<div class="line"><span class="lineno">   76</span>  }</div>
-<div class="line"><span class="lineno">   77</span>  <span class="comment">// lateral reinits</span></div>
-<div class="line"><span class="lineno">   78</span>  <span class="keywordflow">if</span> (fabs(y_tgt) &gt; <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#ae2cd02b9f8d77c2a930c6565f4d2290e">bi_level_dY_</a> || fabs(theta_tgt) &gt; <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a9c14e503ad47c62b68493cadce29e958">bi_level_dYaw_</a> * M_PI / 180.0) {</div>
-<div class="line"><span class="lineno">   79</span>    <span class="keyword">const</span> <span class="keyword">auto</span> ego_delta_front = perception_msgs::object_access::getSteeringAngleFront(ego_data);</div>
-<div class="line"><span class="lineno">   80</span>    <span class="keyword">const</span> <span class="keyword">auto</span> ego_delta_rear = perception_msgs::object_access::getSteeringAngleRear(ego_data);</div>
-<div class="line"><span class="lineno">   81</span>    RCLCPP_WARN(this-&gt;get_logger(),</div>
-<div class="line"><span class="lineno">   82</span>                <span class="stringliteral">&quot;Lateral reinit: y_tgt: %f, theta_tgt: %f, delta_front_tgt: %f, delta_rear_tgt: %f, ego_y: %f, &quot;</span></div>
-<div class="line"><span class="lineno">   83</span>                <span class="stringliteral">&quot;ego_theta: %f, ego_delta_front: %f, ego_delta_rear: %f&quot;</span>,</div>
-<div class="line"><span class="lineno">   84</span>                y_tgt, theta_tgt, delta_front_tgt, delta_rear_tgt, 0.0, 0.0, ego_delta_front, ego_delta_rear);</div>
-<div class="line"><span class="lineno">   85</span>    y_tgt = 0.0;</div>
-<div class="line"><span class="lineno">   86</span>    theta_tgt = 0.0;</div>
-<div class="line"><span class="lineno">   87</span>    delta_front_tgt = ego_delta_front;</div>
-<div class="line"><span class="lineno">   88</span>    delta_rear_tgt = ego_delta_rear;</div>
-<div class="line"><span class="lineno">   89</span>  }</div>
-<div class="line"><span class="lineno">   90</span> </div>
-<div class="line"><span class="lineno">   91</span>  std::vector&lt;double&gt; x_init(*<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx, 0.0);</div>
-<div class="line"><span class="lineno">   92</span>  x_init[0] = 0.0;</div>
-<div class="line"><span class="lineno">   93</span>  x_init[1] = y_tgt;</div>
-<div class="line"><span class="lineno">   94</span>  x_init[2] = 0.0;</div>
-<div class="line"><span class="lineno">   95</span>  x_init[3] = v_tgt;</div>
-<div class="line"><span class="lineno">   96</span>  x_init[4] = a_tgt;</div>
-<div class="line"><span class="lineno">   97</span>  x_init[5] = theta_tgt;</div>
-<div class="line"><span class="lineno">   98</span>  x_init[6] = delta_front_tgt;</div>
-<div class="line"><span class="lineno">   99</span>  x_init[7] = delta_rear_tgt;</div>
-<div class="line"><span class="lineno">  100</span> </div>
-<div class="line"><span class="lineno">  101</span>  <span class="keywordflow">return</span> x_init;</div>
-<div class="line"><span class="lineno">  102</span>}</div>
+<div class="line"><span class="lineno">   74</span>    <span class="comment">// reset the control guess at standstill to avoid reusing braking inputs</span></div>
+<div class="line"><span class="lineno">   75</span>    <span class="keywordflow">if</span> (perception_msgs::object_access::getStandstill(ego_data)) <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a433c6400107dd5370c188cfe3cbc0421">control_guess_</a>.clear();</div>
+<div class="line"><span class="lineno">   76</span>    v_tgt = ego_v;</div>
+<div class="line"><span class="lineno">   77</span>    a_tgt = ego_a;</div>
+<div class="line"><span class="lineno">   78</span>  }</div>
+<div class="line"><span class="lineno">   79</span>  <span class="comment">// lateral reinits</span></div>
+<div class="line"><span class="lineno">   80</span>  <span class="keywordflow">if</span> (fabs(y_tgt) &gt; <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#ae2cd02b9f8d77c2a930c6565f4d2290e">bi_level_dY_</a> || fabs(theta_tgt) &gt; <a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a9c14e503ad47c62b68493cadce29e958">bi_level_dYaw_</a> * M_PI / 180.0) {</div>
+<div class="line"><span class="lineno">   81</span>    <span class="keyword">const</span> <span class="keyword">auto</span> ego_delta_front = perception_msgs::object_access::getSteeringAngleFront(ego_data);</div>
+<div class="line"><span class="lineno">   82</span>    <span class="keyword">const</span> <span class="keyword">auto</span> ego_delta_rear = perception_msgs::object_access::getSteeringAngleRear(ego_data);</div>
+<div class="line"><span class="lineno">   83</span>    RCLCPP_WARN(this-&gt;get_logger(),</div>
+<div class="line"><span class="lineno">   84</span>                <span class="stringliteral">&quot;Lateral reinit: y_tgt: %f, theta_tgt: %f, delta_front_tgt: %f, delta_rear_tgt: %f, ego_y: %f, &quot;</span></div>
+<div class="line"><span class="lineno">   85</span>                <span class="stringliteral">&quot;ego_theta: %f, ego_delta_front: %f, ego_delta_rear: %f&quot;</span>,</div>
+<div class="line"><span class="lineno">   86</span>                y_tgt, theta_tgt, delta_front_tgt, delta_rear_tgt, 0.0, 0.0, ego_delta_front, ego_delta_rear);</div>
+<div class="line"><span class="lineno">   87</span>    y_tgt = 0.0;</div>
+<div class="line"><span class="lineno">   88</span>    theta_tgt = 0.0;</div>
+<div class="line"><span class="lineno">   89</span>    delta_front_tgt = ego_delta_front;</div>
+<div class="line"><span class="lineno">   90</span>    delta_rear_tgt = ego_delta_rear;</div>
+<div class="line"><span class="lineno">   91</span>  }</div>
+<div class="line"><span class="lineno">   92</span> </div>
+<div class="line"><span class="lineno">   93</span>  std::vector&lt;double&gt; x_init(*<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx, 0.0);</div>
+<div class="line"><span class="lineno">   94</span>  x_init[0] = 0.0;</div>
+<div class="line"><span class="lineno">   95</span>  x_init[1] = y_tgt;</div>
+<div class="line"><span class="lineno">   96</span>  x_init[2] = 0.0;</div>
+<div class="line"><span class="lineno">   97</span>  x_init[3] = v_tgt;</div>
+<div class="line"><span class="lineno">   98</span>  x_init[4] = a_tgt;</div>
+<div class="line"><span class="lineno">   99</span>  x_init[5] = theta_tgt;</div>
+<div class="line"><span class="lineno">  100</span>  x_init[6] = delta_front_tgt;</div>
+<div class="line"><span class="lineno">  101</span>  x_init[7] = delta_rear_tgt;</div>
+<div class="line"><span class="lineno">  102</span> </div>
+<div class="line"><span class="lineno">  103</span>  <span class="keywordflow">return</span> x_init;</div>
+<div class="line"><span class="lineno">  104</span>}</div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a3b61346434e98fa015bedf600b63b485"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a3b61346434e98fa015bedf600b63b485">trajectory_optimization::TrajectoryOptimizationNode::latest_valid_trajectory_</a></div><div class="ttdeci">trajectory_planning_msgs::msg::Trajectory latest_valid_trajectory_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00409">trajectory_optimization_node.hpp:409</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a433c6400107dd5370c188cfe3cbc0421"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a433c6400107dd5370c188cfe3cbc0421">trajectory_optimization::TrajectoryOptimizationNode::control_guess_</a></div><div class="ttdeci">std::vector&lt; double &gt; control_guess_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00412">trajectory_optimization_node.hpp:412</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a5f072ab95f04a5b347c60ae0a54ea878"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a5f072ab95f04a5b347c60ae0a54ea878">trajectory_optimization::TrajectoryOptimizationNode::vehicle_frame_id_</a></div><div class="ttdeci">std::string vehicle_frame_id_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00382">trajectory_optimization_node.hpp:382</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a7078ca86fddd680e64efd67a1a594f4a"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a7078ca86fddd680e64efd67a1a594f4a">trajectory_optimization::TrajectoryOptimizationNode::linearInterpolation</a></div><div class="ttdeci">bool linearInterpolation(const std::vector&lt; double &gt; &amp;X, const std::vector&lt; double &gt; &amp;Y, const double &amp;desired_x, double &amp;output_y, const bool wrap_angle=false)</div><div class="ttdoc">Interpolates a value from sampled data and optionally handles angle wrap-around.</div><div class="ttdef"><b>Definition</b> <a href="utils_8cpp_source.html#l00023">utils.cpp:23</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_a8759d5e72841b9ae521b51d6a0fdceb4"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#a8759d5e72841b9ae521b51d6a0fdceb4">trajectory_optimization::TrajectoryOptimizationNode::tf2_buffer_</a></div><div class="ttdeci">std::unique_ptr&lt; tf2_ros::Buffer &gt; tf2_buffer_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00371">trajectory_optimization_node.hpp:371</a></div></div>
@@ -678,8 +681,8 @@ Additional Inherited Members</h2></td></tr>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_acb3ec1d04f032e6c30c7df8fff6243be"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#acb3ec1d04f032e6c30c7df8fff6243be">trajectory_optimization::TrajectoryOptimizationNode::fixed_over_time_frame_id_</a></div><div class="ttdeci">std::string fixed_over_time_frame_id_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00384">trajectory_optimization_node.hpp:384</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ae2cd02b9f8d77c2a930c6565f4d2290e"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#ae2cd02b9f8d77c2a930c6565f4d2290e">trajectory_optimization::TrajectoryOptimizationNode::bi_level_dY_</a></div><div class="ttdeci">double bi_level_dY_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00405">trajectory_optimization_node.hpp:405</a></div></div>
 <div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationNode_html_ae8cbd55358994bbe7617892aafc52368"><div class="ttname"><a href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#ae8cbd55358994bbe7617892aafc52368">trajectory_optimization::TrajectoryOptimizationNode::bi_level_dV_</a></div><div class="ttdeci">double bi_level_dV_</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__node_8hpp_source.html#l00404">trajectory_optimization_node.hpp:404</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationRWSNode_html_a1d293704ad6c38e74891d9153dfa0a23"><div class="ttname"><a href="#a1d293704ad6c38e74891d9153dfa0a23">trajectory_optimization::TrajectoryOptimizationRWSNode::getHighLevelX0</a></div><div class="ttdeci">std::vector&lt; double &gt; getHighLevelX0(const perception_msgs::msg::EgoData &amp;ego_data) override</div><div class="ttdoc">Computes the initial optimizer state using high-level stabilization.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__rws_8cpp_source.html#l00104">trajectory_optimization_rws.cpp:104</a></div></div>
-<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationRWSNode_html_a6bb38a4a06a56454fd2f007ab484f483"><div class="ttname"><a href="#a6bb38a4a06a56454fd2f007ab484f483">trajectory_optimization::TrajectoryOptimizationRWSNode::projectVectorAonV</a></div><div class="ttdeci">static double projectVectorAonV(const geometry_msgs::msg::Vector3 &amp;a, const geometry_msgs::msg::Vector3 &amp;v)</div><div class="ttdoc">Projects the acceleration vector onto the current direction of motion.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__rws_8cpp_source.html#l00138">trajectory_optimization_rws.cpp:138</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationRWSNode_html_a1d293704ad6c38e74891d9153dfa0a23"><div class="ttname"><a href="#a1d293704ad6c38e74891d9153dfa0a23">trajectory_optimization::TrajectoryOptimizationRWSNode::getHighLevelX0</a></div><div class="ttdeci">std::vector&lt; double &gt; getHighLevelX0(const perception_msgs::msg::EgoData &amp;ego_data) override</div><div class="ttdoc">Computes the initial optimizer state using high-level stabilization.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__rws_8cpp_source.html#l00106">trajectory_optimization_rws.cpp:106</a></div></div>
+<div class="ttc" id="aclasstrajectory__optimization_1_1TrajectoryOptimizationRWSNode_html_a6bb38a4a06a56454fd2f007ab484f483"><div class="ttname"><a href="#a6bb38a4a06a56454fd2f007ab484f483">trajectory_optimization::TrajectoryOptimizationRWSNode::projectVectorAonV</a></div><div class="ttdeci">static double projectVectorAonV(const geometry_msgs::msg::Vector3 &amp;a, const geometry_msgs::msg::Vector3 &amp;v)</div><div class="ttdoc">Projects the acceleration vector onto the current direction of motion.</div><div class="ttdef"><b>Definition</b> <a href="trajectory__optimization__rws_8cpp_source.html#l00140">trajectory_optimization_rws.cpp:140</a></div></div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -717,18 +720,18 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Implements <a class="el" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#af957e3ce5708a95a27b6d098fd53b7c7">trajectory_optimization::TrajectoryOptimizationNode</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00104">104</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  104</span>                                                                                                         {</div>
-<div class="line"><span class="lineno">  105</span>  std::vector&lt;double&gt; x_init(*<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx, 0.0);</div>
-<div class="line"><span class="lineno">  106</span> </div>
-<div class="line"><span class="lineno">  107</span>  x_init[3] = perception_msgs::object_access::getVelocityMagnitude(ego_data);</div>
-<div class="line"><span class="lineno">  108</span>  x_init[4] = <a class="code hl_function" href="#a6bb38a4a06a56454fd2f007ab484f483">projectVectorAonV</a>(perception_msgs::object_access::getAcceleration(ego_data),</div>
-<div class="line"><span class="lineno">  109</span>                                perception_msgs::object_access::getVelocity(ego_data));</div>
-<div class="line"><span class="lineno">  110</span>  x_init[6] = perception_msgs::object_access::getSteeringAngleFront(ego_data);</div>
-<div class="line"><span class="lineno">  111</span>  x_init[7] = perception_msgs::object_access::getSteeringAngleRear(ego_data);</div>
-<div class="line"><span class="lineno">  112</span> </div>
-<div class="line"><span class="lineno">  113</span>  <span class="keywordflow">return</span> x_init;</div>
-<div class="line"><span class="lineno">  114</span>}</div>
+<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00106">106</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  106</span>                                                                                                         {</div>
+<div class="line"><span class="lineno">  107</span>  std::vector&lt;double&gt; x_init(*<a class="code hl_variable" href="classtrajectory__optimization_1_1TrajectoryOptimizationNode.html#aeee87443815e3fadbce070c0bc9c3abd">nlp_dims_</a>-&gt;nx, 0.0);</div>
+<div class="line"><span class="lineno">  108</span> </div>
+<div class="line"><span class="lineno">  109</span>  x_init[3] = perception_msgs::object_access::getVelocityMagnitude(ego_data);</div>
+<div class="line"><span class="lineno">  110</span>  x_init[4] = <a class="code hl_function" href="#a6bb38a4a06a56454fd2f007ab484f483">projectVectorAonV</a>(perception_msgs::object_access::getAcceleration(ego_data),</div>
+<div class="line"><span class="lineno">  111</span>                                perception_msgs::object_access::getVelocity(ego_data));</div>
+<div class="line"><span class="lineno">  112</span>  x_init[6] = perception_msgs::object_access::getSteeringAngleFront(ego_data);</div>
+<div class="line"><span class="lineno">  113</span>  x_init[7] = perception_msgs::object_access::getSteeringAngleRear(ego_data);</div>
+<div class="line"><span class="lineno">  114</span> </div>
+<div class="line"><span class="lineno">  115</span>  <span class="keywordflow">return</span> x_init;</div>
+<div class="line"><span class="lineno">  116</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
@@ -810,15 +813,15 @@ Additional Inherited Members</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>Longitudinal acceleration along the velocity direction. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00138">138</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
-<div class="fragment"><div class="line"><span class="lineno">  139</span>                                                                                          {</div>
-<div class="line"><span class="lineno">  140</span>  <span class="keywordtype">double</span> v_magnitude_squared = v.x * v.x + v.y * v.y;</div>
-<div class="line"><span class="lineno">  141</span>  <span class="keywordflow">if</span> (v_magnitude_squared &lt; std::numeric_limits&lt;double&gt;::epsilon()) {</div>
-<div class="line"><span class="lineno">  142</span>    <span class="keywordflow">return</span> 0.0;</div>
-<div class="line"><span class="lineno">  143</span>  }</div>
-<div class="line"><span class="lineno">  144</span>  <span class="keywordtype">double</span> scale = (a.x * v.x + a.y * v.y) / v_magnitude_squared;</div>
-<div class="line"><span class="lineno">  145</span>  <span class="keywordflow">return</span> scale * std::sqrt(v_magnitude_squared);</div>
-<div class="line"><span class="lineno">  146</span>}</div>
+<p class="definition">Definition at line <a class="el" href="trajectory__optimization__rws_8cpp_source.html#l00140">140</a> of file <a class="el" href="trajectory__optimization__rws_8cpp_source.html">trajectory_optimization_rws.cpp</a>.</p>
+<div class="fragment"><div class="line"><span class="lineno">  141</span>                                                                                          {</div>
+<div class="line"><span class="lineno">  142</span>  <span class="keywordtype">double</span> v_magnitude_squared = v.x * v.x + v.y * v.y;</div>
+<div class="line"><span class="lineno">  143</span>  <span class="keywordflow">if</span> (v_magnitude_squared &lt; std::numeric_limits&lt;double&gt;::epsilon()) {</div>
+<div class="line"><span class="lineno">  144</span>    <span class="keywordflow">return</span> 0.0;</div>
+<div class="line"><span class="lineno">  145</span>  }</div>
+<div class="line"><span class="lineno">  146</span>  <span class="keywordtype">double</span> scale = (a.x * v.x + a.y * v.y) / v_magnitude_squared;</div>
+<div class="line"><span class="lineno">  147</span>  <span class="keywordflow">return</span> scale * std::sqrt(v_magnitude_squared);</div>
+<div class="line"><span class="lineno">  148</span>}</div>
 </div><!-- fragment -->
 </div>
 </div>
